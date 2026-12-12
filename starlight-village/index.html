@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#112534">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>별편지 마을</title>
+<meta name="description" content="내가 보낸 X 답글을 꽃으로 기록하는 별편지 마을. 예시 마을에서 시작하거나 이 브라우저에서만 내 기록을 분석하세요.">
+<link rel="icon" href="./moon.svg"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app"></div>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<input type="file" id="zip" hidden accept=".zip,application/zip,application/x-zip-compressed">
+<input type="file" id="backup" hidden accept=".json,application/json">
+<noscript>마을을 열려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+<script type="module" src="./app.js"></script>
+</body></html>
