@@ -2,6 +2,7 @@ import {items,drawItem} from './items.js'
 import {languages,translate} from './lang.js'
 import {choices,drawDoll,drawWardrobeTile,lookNames,looks,parts} from './wardrobe.js'
 import {backdrops} from './backdrops.js'
+import {drawPortrait,portraitEyes,portraitFile,profileArt} from './portraits.js'
 import {
   formats, draft, beginPhoto, settlePhoto, clearDraft, readPhoto, maxLayers,
   layerFor, selectedLayer, moveLayer, movePhoto, hitLayer, drawScene, encode,
@@ -29,7 +30,7 @@ let status=null
 const t=key=>translate(locale,key)
 const current=()=>drafts[mode]
 const dimensions=()=>formats[mode]
-const sampleAsset=()=>mode==='banner'?current().backdrop:current().sample==='witch'?'cast':'doll'
+const sampleAsset=()=>mode==='banner'?current().backdrop:profileArt(current())
 const layoutShelf=()=>mode==='banner'?bannerShelf:visiblePhoto(current())&&shelf==='wardrobe'?'accessories':shelf
 const canDownload=()=>!saving&&!current().request&&
   !!(visiblePhoto(current())||assets[sampleAsset()])
@@ -43,7 +44,7 @@ function showMessage(){
   const note=get('message')
   const loading=current().request?t('loading'):!visiblePhoto(current())&&pendingArt.has(sampleAsset())?t('loadingSample'):''
   const missing=!visiblePhoto(current())&&missingArt.has(sampleAsset())
-  const missingKey=mode==='banner'&&sampleAsset()!=='village'?'retryBackdrop':'missingArt'
+  const missingKey=mode==='banner'&&sampleAsset()!=='village'?'retryBackdrop':sampleAsset()==='portraits'?'retryPortrait':'missingArt'
   note.textContent=status?t(status.key):loading||(missing?t(missingKey):'')
   note.classList.toggle('error',!!status?.error||missing)
   download.disabled=!canDownload()
@@ -172,7 +173,9 @@ function characterTiles(){
         ctx.imageSmoothingEnabled=false
         ctx.drawImage(assets.cast,866,44,363,363,16,8,86,86)
       }
-    }else if(assets.doll)drawDoll(ctx,assets.doll,looks[name],15,7,88)
+    }else if(name==='blank'){
+      if(assets.doll)drawDoll(ctx,assets.doll,looks[name],15,7,88)
+    }else if(assets.portraits)drawPortrait(ctx,assets.portraits,name,looks[name].eyes,14,5,91)
   }))
 }
 
@@ -360,6 +363,7 @@ grid.addEventListener('click',event=>{
   if(button.dataset.look){
     stopDrag()
     selectLook(d,button.dataset.look)
+    if(profileArt(d)==='portraits')loadArt('portraits',portraitFile)
     message(null)
     refreshSelection()
     preview()
@@ -380,7 +384,8 @@ grid.addEventListener('click',event=>{
     const fit=dollAccessoryFit[kind]??dollAccessoryFit[items[kind].category]
     if(fit){
       const [x,y,scale]=fit
-      Object.assign(layer,{x,y,size:layer.size*scale})
+      const eye=profileArt(d)==='portraits'?portraitEyes(d.sample):null
+      Object.assign(layer,{x:eye?x+eye[0]-.50:x,y:eye?y+eye[1]-.318:y,size:layer.size*scale})
     }
   }
   d.layers.push(layer)
@@ -503,7 +508,7 @@ function loadArt(key,path){
   art.src='./'+path
   art.decode().then(()=>{assets[key]=art},()=>{missingArt.add(key)}).finally(()=>{
     pendingArt.delete(key)
-    if((key==='cast'||key==='doll')&&mode==='profile'&&layoutShelf()!=='accessories')showItems(true)
+    if(mode==='profile'&&(key==='cast'||key==='doll'||key==='portraits')&&layoutShelf()!=='accessories')showItems(true)
     if(sampleAsset()===key&&!visiblePhoto(current())){
       showMessage()
       draw()
@@ -512,4 +517,5 @@ function loadArt(key,path){
 }
 
 for(const key of ['village','cast','doll'])loadArt(key,key+'.png')
+loadArt('portraits',portraitFile)
 applyLanguage()

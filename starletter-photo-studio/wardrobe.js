@@ -6,7 +6,7 @@ export const choices={
   shoes:['laceBoots','maryJanes','trailBoots','deckShoes','courtBoots','workBoots','ribbonShoes','moonBoots','sunSneakers','snowBoots'],
   eyes:['amethyst','skyBlue','emerald','amberIris','cocoa','roseIris','slate','tealIris','rubyIris','violetIris']
 }
-const iris={
+export const iris={
   amethyst:[155,79,150],skyBlue:[66,151,212],emerald:[70,155,84],amberIris:[211,137,44],
   cocoa:[164,100,62],roseIris:[203,109,136],slate:[137,153,176],tealIris:[48,158,166],
   rubyIris:[198,67,87],violetIris:[114,85,208]
@@ -33,6 +33,7 @@ const pantsColors=['blue','bark','night','leaf','gray','amber','ocean','plum','c
 const shoeColors=['bark','red','leaf','ocean','plum','amber','pink','night','gold','white']
 const outline='#3a2336'
 export const looks={
+  starlight:{hair:'ink',tops:'nightJacket',pants:'nightPants',shoes:'moonBoots',eyes:'skyBlue'},
   blank:{},
   library:{hair:'chestnut',tops:'scholar',pants:'denim',shoes:'laceBoots',eyes:'cocoa'},
   blossom:{hair:'petal',tops:'ribbonBlouse',pants:'tapered',shoes:'maryJanes',eyes:'roseIris'},
@@ -113,8 +114,11 @@ function hairFront(ctx,id){
   ctx.clip()
   poly(ctx,[[37,28],[48,20],[57,20],[64,17],[70,20],[77,21],[89,29],[91,57],[35,57]],shade,null)
   poly(ctx,[[44,16],[49,12],[54,11],[57,9],[71,9],[79,12],[84,17],[80,18],[73,14],[65,13],[59,15],[52,15],[47,19]],light,null)
-  block(ctx,49,14,4,2,accent+'a0')
-  block(ctx,73,15,5,2,light)
+  poly(ctx,[[42,34],[46,25],[51,23],[55,18],[59,17],[53,24],[48,31],[45,37]],main,null)
+  poly(ctx,[[64,17],[68,15],[70,15],[78,22],[83,27],[87,33],[82,32],[77,26],[72,22]],main,null)
+  poly(ctx,[[46,20],[49,16],[54,14],[57,11],[61,10],[65,10],[62,12],[57,13],[53,16],[49,17]],accent+'99',null)
+  block(ctx,75,15,4,1,accent+'a0')
+  block(ctx,79,17,3,1,light)
   ctx.restore()
   if(index===1||index===7){
     block(ctx,81,21,3,8,accent)
@@ -149,6 +153,12 @@ function drawPants(ctx,id){
   }else if(index===2||index===7){
     for(const x of [56,72])block(ctx,x,87,1,hem-89,light)
   }
+  for(const x of [51-edge,67]){
+    block(ctx,x+1,hem-2,8+edge,1,shade)
+    block(ctx,x+2,hem-6,3,1,light)
+  }
+  poly(ctx,[[55,82],[60,83],[59,85],[56,85]],shade,null)
+  poly(ctx,[[66,95],[70,92],[73,92],[71,95],[67,98]],light+'99',null)
 }
 
 function drawTop(ctx,id){
@@ -160,20 +170,35 @@ function drawTop(ctx,id){
   const sleeve=[0,4,7,8,9].includes(index)?73:66
   const body=[[57,54],[61,56],[67,56],[70,54],[77,56],[80,59],[84,sleeve-5],[80,sleeve],[75,sleeve-3],
     [75,end-4],[77,end],[51,end],[53,end-4],[53,sleeve-3],[47,sleeve],[43,sleeve-5],[47,59],[51,56]]
+  if(loose){
+    poly(ctx,[[51,56],[56,54],[53,73],[52,80],[55,84],[49,89],[43,86],[46,73],[45,66]],shade)
+    poly(ctx,[[75,56],[72,54],[75,73],[76,82],[72,86],[79,90],[85,87],[82,78],[82,65]],shade)
+    block(ctx,45,85,5,1,accent)
+    block(ctx,79,86,4,1,accent)
+  }
   poly(ctx,body,main)
   poly(ctx,[[47,61],[50,57],[55,56],[53,63],[52,69],[48,70],[45,68]],light,null)
   poly(ctx,[[73,61],[77,58],[80,62],[83,sleeve-5],[80,sleeve],[75,sleeve-4],[76,end],[71,end]],shade,null)
+  poly(ctx,[[54,61],[57,60],[56,68],[58,71],[56,75],[54,74]],light+'99',null)
+  block(ctx,46,sleeve-4,5,2,shade)
+  block(ctx,47,sleeve-4,4,1,accent)
+  block(ctx,78,sleeve-4,4,1,accent)
+  block(ctx,54,end-3,20,1,light)
   block(ctx,53,end-2,22,2,shade)
   if(index===0||index===3||index===7){
     poly(ctx,[[55,56],[58,55],[64,61],[70,55],[73,57],[70,62],[66,64],[62,64],[58,62]],accent,shade,.8)
     block(ctx,63,63,2,end-63,shade)
-    for(let i=0;i<3;i++)block(ctx,65,65+i*4,2,2,light)
+    for(let i=0;i<3;i++){
+      block(ctx,65,65+i*4,2,2,accent)
+      block(ctx,65,65+i*4,1,1,'#fff0d9')
+    }
   }else if(index===1){
     poly(ctx,[[55,60],[59,58],[64,62],[69,58],[73,60],[72,66],[65,64],[56,66]],accent,shade,.8)
     block(ctx,63,61,3,4,shade)
   }else if(index===2||index===4){
     poly(ctx,[[55,55],[64,61],[72,55],[75,61],[68,65],[58,65],[51,61]],light,shade,.8)
     glint(ctx,64,65,accent)
+    block(ctx,63,64,2,2,'#fff0d9')
     block(ctx,55,78,17,2,accent)
   }else if(index===5){
     block(ctx,55,58,3,15,accent)
@@ -209,6 +234,8 @@ function drawShoes(ctx,id){
     poly(ctx,[[x-5,top],[x+5,top],[x+6,114],[x+8,118],[x+8,121],[x+5,123],[x-7,123],[x-8,121],[x-8,117],[x-5,114]],main)
     block(ctx,x-6,120,12,2,index===8||index===3?accent:shade)
     block(ctx,x-5,117,9,2,light)
+    block(ctx,x-3,117,4,1,accent+'b0')
+    block(ctx,x+5,118,2,2,shade)
     if([0,3,5,8].includes(index)){
       block(ctx,x-3,114,6,1,accent)
       block(ctx,x-2,116,4,1,accent)

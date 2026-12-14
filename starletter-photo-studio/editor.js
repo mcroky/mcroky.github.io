@@ -1,6 +1,7 @@
 import {drawItem,items} from './items.js'
 import {choices,drawDoll,lookNames,looks} from './wardrobe.js'
 import {backdrops} from './backdrops.js'
+import {drawPortrait,profileArt} from './portraits.js'
 
 export const formats={
   profile:{width:400,height:400},
@@ -175,11 +176,14 @@ function drawDemo(ctx,mode,width,height,assets,target){
     ctx.fillRect(x-1,y-r,2,r*2)
   }
   if(mode==='profile'){
-    if(target.sample==='witch'){
+    const key=profileArt(target)
+    if(key==='cast'){
       if(assets.cast){
         ctx.imageSmoothingEnabled=false
         ctx.drawImage(assets.cast,866,44,363,363,20,13,363,363)
       }
+    }else if(key==='portraits'){
+      if(assets.portraits)drawPortrait(ctx,assets.portraits,target.sample,target.outfit.eyes,0,0,400)
     }else if(assets.doll)drawDoll(ctx,assets.doll,target.outfit,23,22,354)
   }
   ctx.restore()
