@@ -31,8 +31,8 @@ feedback|의견 보내기 ↗|Feedback ↗|ご意見 ↗|反馈 ↗
 xLink|X 프로필 새 탭에서 열기|Open X profile in a new tab|Xのプロフィールを新しいタブで開く|在新标签页打开 X 主页
 threadsLink|Threads 프로필 새 탭에서 열기|Open Threads profile in a new tab|Threadsのプロフィールを新しいタブで開く|在新标签页打开 Threads 主页
 book|전자책 ↗|E-books ↗|電子書籍 ↗|电子书 ↗
-updates|업데이트 · v0.1.0|Updates · v0.1.0|更新 · v0.1.0|更新 · v0.1.0
-release|프로필과 대문 편집, 아이템 24종, PNG·JPG 다운로드.|Avatar and header editing, 24 accessories, PNG and JPG downloads.|アイコンとヘッダー編集、アイテム24点、PNG・JPG保存。|头像和横幅编辑、24 款装饰、PNG 与 JPG 下载。
+updates|업데이트 · v0.2.0|Updates · v0.2.0|更新 · v0.2.0|更新 · v0.2.0
+release|캐릭터 코디 10종, 머리·옷·신발·눈 색을 골라 꾸미는 옷장.|10 character looks and a wardrobe with hair, clothes, shoes and eye colors.|コーデ10種と、髪・服・靴・目の色を選べる着せ替え。|10 套角色造型，可自选发型、衣服、鞋子和眼睛颜色。
 support|더 좋은 앱을 위한 후원|Support the studio|スタジオを応援|支持工作室
 supportNote|더 좋은 앱을 만들 수 있도록 후원해주세요.|Your support helps us improve our apps.|より良いアプリ制作への応援をお願いします。|感谢支持我们制作更好的应用。
 bank|카카오뱅크 계좌번호|KakaoBank account number|カカオバンク口座番号|KakaoBank 账号
@@ -80,6 +80,80 @@ bow|분홍 리본|Pink ribbon|ピンクのリボン|粉色缎带
 moon|달과 별|Moon and star|月と星|月亮与星星
 stamp|별 우표|Star stamp|星の切手|星星邮票
 flower|꽃 우표|Flower stamp|花の切手|花朵邮票
-garland|정원 화관|Garden sprig|庭の花飾り|花园枝叶`
+garland|정원 화관|Garden sprig|庭の花飾り|花园枝叶
+backPhoto|내 사진으로 돌아가기|Return to my photo|自分の写真に戻る|返回我的照片
+shelves|꾸미기 메뉴|Customization|着せ替えメニュー|装扮菜单
+characters|캐릭터|Characters|キャラクター|角色
+wardrobe|옷장|Wardrobe|クローゼット|衣橱
+accessories|액세서리|Accessories|アクセサリー|配饰
+hair|머리|Hair|髪型|发型
+tops|상의|Tops|トップス|上衣
+pants|바지|Pants|ボトムス|裤子
+shoes|신발|Shoes|靴|鞋子
+eyes|눈 색|Eye color|目の色|眼睛颜色
+plain|기본|Default|基本|默认
+missingArt|이미지를 불러오지 못했어요. 페이지를 새로고침해 주세요.|Could not load the artwork. Reload the page to try again.|画像を読み込めませんでした。ページを再読み込みしてください。|图片加载失败，请刷新页面。
+witch|별빛 마녀|Starlight witch|星明かりの魔女|星光魔女
+blank|민머리 마네킹|Bald mannequin|髪なしマネキン|光头人偶
+library|도서관 사서|Village librarian|村の司書|村庄图书管理员
+blossom|벚꽃 산책|Cherry blossom stroll|桜の散歩|樱花漫步
+forest|숲길 탐험가|Forest explorer|森の探検家|森林探险家
+harbor|항구의 선원|Harbor sailor|港の水兵|港口水手
+palace|별빛 궁전|Starlight court|星明かりの宮廷|星光宫廷
+forge|마을 대장장이|Village smith|村の鍛冶屋|村庄铁匠
+garden|정원지기|Gardener|庭師|园丁
+midnight|한밤의 산책|Midnight stroll|真夜中の散歩|午夜漫步
+sunshine|햇살 나들이|Sunny outing|ひだまりのお出かけ|阳光出游
+winter|첫눈 산책|First snow stroll|初雪の散歩|初雪漫步
+chestnut|밤색 가르마|Chestnut side part|栗色の横分け|栗色侧分
+petal|벚꽃 웨이브|Blossom waves|桜色ウェーブ|樱粉波浪
+silverBob|은빛 단발|Silver bob|銀色ボブ|银色短发
+mint|민트 숏컷|Mint crop|ミントのショート|薄荷短发
+nightBraid|밤하늘 양갈래|Midnight braids|夜空の三つ編み|夜色双辫
+copper|구릿빛 삐침머리|Copper spikes|銅色のツンツンヘア|铜色翘发
+oceanWave|바다 물결머리|Ocean waves|海色ウェーブ|海蓝卷发
+lavender|라벤더 긴 웨이브|Long lavender waves|ラベンダーロング|薰衣草长卷发
+blondCurl|금빛 곱슬|Golden curls|金色カール|金色卷发
+ink|먹빛 투블럭|Ink undercut|墨色ツーブロック|墨色侧削发
+scholar|사서의 재킷|Librarian jacket|司書のジャケット|图书管理员夹克
+ribbonBlouse|리본 블라우스|Ribbon blouse|リボンブラウス|蝴蝶结衬衫
+forestCape|숲의 망토|Forest cape|森のマント|森林披风
+sailor|세일러 셔츠|Sailor shirt|セーラーシャツ|水手服
+royalCoat|궁정 예복|Court coat|宮廷の礼服|宫廷礼服
+workOveralls|작업용 멜빵 상의|Workshop overalls|工房のオーバーオール|工坊背带衣
+flowerKnit|꽃 자수 니트|Floral knit|花刺しゅうニット|花卉刺绣针织衫
+nightJacket|달빛 재킷|Moonlight jacket|月明かりジャケット|月光夹克
+sunHoodie|햇살 후드|Sunshine hoodie|ひだまりパーカー|阳光连帽衫
+winterCoat|첫눈 코트|First snow coat|初雪コート|初雪外套
+denim|청바지|Jeans|ジーンズ|牛仔裤
+tapered|테이퍼드 바지|Tapered pants|テーパードパンツ|锥形裤
+tailored|정장 바지|Dress pants|スラックス|西裤
+riding|승마 바지|Riding pants|乗馬パンツ|马术裤
+cuffed|롤업 바지|Cuffed pants|ロールアップパンツ|卷边裤
+corduroy|골덴 바지|Corduroy pants|コーデュロイパンツ|灯芯绒裤
+sailorPants|선원 바지|Sailor pants|セーラーパンツ|水手裤
+nightPants|밤하늘 바지|Night sky pants|夜空のパンツ|夜空长裤
+wideLeg|와이드 바지|Wide-leg pants|ワイドパンツ|阔腿裤
+cargo|카고 바지|Cargo pants|カーゴパンツ|工装裤
+laceBoots|끈 부츠|Lace-up boots|編み上げブーツ|系带靴
+maryJanes|메리제인|Mary Janes|メリージェーン|玛丽珍鞋
+trailBoots|등산화|Trail boots|登山靴|登山靴
+deckShoes|보트 슈즈|Deck shoes|デッキシューズ|船鞋
+courtBoots|궁정 부츠|Court boots|宮廷ブーツ|宫廷靴
+workBoots|작업화|Work boots|作業靴|工装靴
+ribbonShoes|리본 구두|Ribbon shoes|リボンシューズ|缎带鞋
+moonBoots|달빛 부츠|Moonlight boots|月明かりブーツ|月光靴
+sunSneakers|햇살 운동화|Sunshine sneakers|ひだまりスニーカー|阳光运动鞋
+snowBoots|털 부츠|Snow boots|スノーブーツ|毛绒雪地靴
+amethyst|자수정|Amethyst|アメジスト|紫水晶
+skyBlue|하늘색|Sky blue|空色|天蓝
+emerald|에메랄드|Emerald|エメラルド|翠绿
+amberIris|호박색|Amber|琥珀色|琥珀色
+cocoa|코코아|Cocoa|ココア|可可棕
+roseIris|장밋빛|Rose|ローズ|玫瑰粉
+slate|푸른 회색|Slate|青みがかった灰色|蓝灰
+tealIris|청록색|Teal|青緑|蓝绿
+rubyIris|루비색|Ruby|ルビー|宝石红
+violetIris|제비꽃색|Violet|スミレ色|紫罗兰`
 const dictionary=new Map(phrases.split('\n').map(row=>{const [key,...values]=row.split('|');return [key,values]}))
 export const translate=(locale,key)=>dictionary.get(key)?.[languages.indexOf(locale)]??key

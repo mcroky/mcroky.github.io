@@ -61,6 +61,9 @@ input[type=checkbox],input[type=range]{accent-color:var(--honey)}
 .download:enabled:hover{background:#ffdaa0}
 .tools{display:grid;gap:13px}
 .count{font-size:12px;color:var(--muted);white-space:nowrap}
+.shelves{display:flex;gap:4px;padding:4px;margin-bottom:12px;background:var(--surface);border-radius:8px}
+.shelves button{flex:1;min-width:0;min-height:40px;padding:6px 5px;background:transparent;border-color:transparent;color:var(--muted)}
+.shelves button[aria-pressed=true]{background:#31493b;border-color:#8d855d;color:#ffe6ab;font-weight:700}
 .filters{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:12px}
 .filters button{min-height:37px;padding:6px 9px;background:transparent;border-color:var(--line);color:var(--muted);font-size:12px}
 .filters button[aria-pressed=true]{color:#ffe7aa;border-color:#a18b60;background:#394936}
@@ -68,6 +71,10 @@ input[type=checkbox],input[type=range]{accent-color:var(--honey)}
 .item-grid button{min-width:0;min-height:80px;padding:4px 3px 5px;background:#223a32;color:var(--cream);font-size:12px;overflow-wrap:anywhere}
 .item-grid button:nth-child(3n+2){background:#2d3a35}
 .item-grid canvas{display:block;margin-inline:auto;width:59px;height:46px;pointer-events:none}
+.item-grid button[aria-pressed=true]{border-color:var(--honey);background:#384936}
+.item-grid.characters button{min-height:104px}
+.item-grid.characters canvas{width:76px;height:71px}
+.item-grid .plain-tile{display:block;min-height:46px;color:var(--muted);font-size:24px;line-height:46px}
 .edits .panel-top{margin-bottom:7px}
 .layer-field select{width:100%}
 .ranges{margin-top:8px;display:grid;grid-template-columns:1fr;gap:4px}

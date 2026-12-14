@@ -1,8 +1,10 @@
 import {items,drawItem} from './items.js'
 import {languages,translate} from './lang.js'
+import {choices,drawDoll,drawWardrobeTile,lookNames,looks,parts} from './wardrobe.js'
 import {
   formats, draft, beginPhoto, settlePhoto, clearDraft, readPhoto, maxLayers,
-  layerFor, selectedLayer, moveLayer, movePhoto, hitLayer, drawScene, encode
+  layerFor, selectedLayer, moveLayer, movePhoto, hitLayer, drawScene, encode,
+  selectLook, showSource, visiblePhoto, wear
 } from './editor.js'
 
 const get=id=>document.getElementById(id)
@@ -10,15 +12,25 @@ const scene=get('scene'), file=get('file'), layerSelect=get('layer')
 const language=get('language'), guide=get('guide'), grid=get('item-grid'), filters=get('filters')
 const type=get('type'), download=get('download'), dialog=get('support-dialog')
 const drafts={profile:draft(),banner:draft()}, assets={}
-const pendingArt=new Set(['profile','banner'])
+const pendingArt=new Set(['cast','doll','village']), missingArt=new Set()
 const categories=['all','glasses','jewelry','makeup','decor']
-let mode='profile', category='all', serial=0, pointer=null, saving=false
+const dollAccessoryFit={
+  glasses:[.50,.318,.58],jewelry:[.50,.355,.77],makeup:[.50,.313,.64],
+  silverNose:[.51,.349,.65],goldNose:[.51,.349,.65],
+  blush:[.50,.356,.66],peach:[.50,.356,.66],lips:[.50,.383,.61],coral:[.50,.383,.61],
+  crown:[.50,.142,.82],crownMint:[.50,.142,.82],bow:[.62,.203,.73]
+}
+let mode='profile', shelf='characters', category='all', part='hair'
+let serial=0, pointer=null, saving=false
 let locale=languages.includes(navigator.language.split('-')[0])?navigator.language.split('-')[0]:'ko'
 let status=null
 const t=key=>translate(locale,key)
 const current=()=>drafts[mode]
 const dimensions=()=>formats[mode]
-const canDownload=()=>!saving&&!current().request&&(!!current().photo||!pendingArt.has(mode))
+const sampleAsset=()=>mode==='banner'?'village':current().sample==='witch'?'cast':'doll'
+const layoutShelf=()=>mode==='banner'||(visiblePhoto(current())&&shelf==='wardrobe')?'accessories':shelf
+const canDownload=()=>!saving&&!current().request&&
+  (!!visiblePhoto(current())||(!pendingArt.has(sampleAsset())&&!missingArt.has(sampleAsset())))
 
 function message(key,error=false){
   status=key?{key,error}:null
@@ -27,9 +39,10 @@ function message(key,error=false){
 
 function showMessage(){
   const note=get('message')
-  const loading=current().request&&!status
-  note.textContent=status?t(status.key):loading?t('loading'):''
-  note.classList.toggle('error',!!status?.error)
+  const loading=current().request?t('loading'):''
+  const missing=!visiblePhoto(current())&&missingArt.has(sampleAsset())
+  note.textContent=status?t(status.key):loading||(missing?t('missingArt'):'')
+  note.classList.toggle('error',!!status?.error||missing)
   download.disabled=!canDownload()
 }
 
@@ -53,7 +66,7 @@ function draw(){
 
 function updateRanges(){
   const d=current(), layer=selectedLayer(d), size=get('size')
-  const isPhoto=!layer&&!!d.photo
+  const isPhoto=!layer&&!!visiblePhoto(d)
   size.min=layer?6:100
   size.max=layer?115:350
   size.value=String(Math.round((layer?.size??d.zoom)*100))
@@ -72,7 +85,7 @@ function updateRanges(){
 
 function setLayerOptions(){
   const d=current()
-  const options=[new Option(t(d.photo?'myPhoto':'background'),'')]
+  const options=[new Option(t(visiblePhoto(d)?'myPhoto':'background'),'')]
   d.layers.forEach((layer,i)=>options.push(new Option((i+1)+' · '+t(layer.kind),String(layer.id))))
   layerSelect.replaceChildren(...options)
   layerSelect.value=d.selected===null?'':String(d.selected)
@@ -86,45 +99,112 @@ function preview(){
   get('frame').classList.toggle('banner',mode==='banner')
   get('crop-guide').hidden=!guide.checked
   get('dimensions').textContent=width+' × '+height+' px'
-  get('image-label').textContent=t(d.photo?'myPhoto':'sample')
+  get('image-label').textContent=t(visiblePhoto(d)?'myPhoto':mode==='profile'&&d.sample!=='witch'?d.sample:'sample')
+  get('back-photo').hidden=!d.photo||!!visiblePhoto(d)
   setLayerOptions()
   showMessage()
   draw()
 }
 
-function showItems(){
+function groupControls(keys,property,active){
   const buttons=[]
-  for(const kind of categories){
+  for(const kind of keys){
     const button=document.createElement('button')
     button.type='button'
-    button.dataset.category=kind
+    button.dataset[property]=kind
     button.textContent=t(kind)
-    button.setAttribute('aria-pressed',String(kind===category))
+    button.setAttribute('aria-pressed',String(kind===active))
     buttons.push(button)
   }
   filters.replaceChildren(...buttons)
+  filters.hidden=!buttons.length
+}
+
+function tile(property,key,paint){
+  const button=document.createElement('button')
+  button.type='button'
+  button.dataset[property]=key
+  if(paint){
+    const thumb=document.createElement('canvas')
+    thumb.width=118
+    thumb.height=100
+    thumb.setAttribute('aria-hidden','true')
+    paint(thumb.getContext('2d'))
+    button.append(thumb)
+  }else{
+    const dash=document.createElement('span')
+    dash.className='plain-tile'
+    dash.setAttribute('aria-hidden','true')
+    dash.textContent='—'
+    button.append(dash)
+  }
+  const label=document.createElement('span')
+  label.textContent=t(key)
+  button.append(label)
+  return button
+}
+
+function accessoryTiles(){
+  groupControls(categories,'category',category)
   const tiles=[]
   for(const [kind,item] of Object.entries(items)){
     if(category!=='all'&&item.category!==category)continue
-    const tile=document.createElement('button')
-    tile.type='button'
-    tile.dataset.kind=kind
-    const thumb=document.createElement('canvas')
-    thumb.width=118
-    thumb.height=92
-    thumb.setAttribute('aria-hidden','true')
-    const ctx=thumb.getContext('2d')
-    ctx.translate(59,46)
-    ctx.scale(1.04,1.04)
-    drawItem(ctx,item)
-    const label=document.createElement('span')
-    label.textContent=t(kind)
-    tile.append(thumb,label)
-    tiles.push(tile)
+    tiles.push(tile('kind',kind,ctx=>{
+      ctx.translate(59,50)
+      ctx.scale(1.04,1.04)
+      drawItem(ctx,item)
+    }))
   }
+  return tiles
+}
+
+function characterTiles(){
+  groupControls([],'category','')
+  return lookNames.map(name=>tile('look',name,ctx=>{
+    ctx.fillStyle=name==='witch'?'#455044':'#365149'
+    ctx.fillRect(17,8,84,84)
+    if(name==='witch'){
+      if(assets.cast){
+        ctx.imageSmoothingEnabled=false
+        ctx.drawImage(assets.cast,866,44,363,363,16,8,86,86)
+      }
+    }else if(assets.doll)drawDoll(ctx,assets.doll,looks[name],15,7,88)
+  }))
+}
+
+function wardrobeTiles(){
+  groupControls(parts,'part',part)
+  return [tile('wear','plain'),...choices[part].map(id=>tile('wear',id,ctx=>{
+    if(assets.doll)drawWardrobeTile(ctx,assets.doll,part,id)
+  }))]
+}
+
+function refreshSelection(){
+  const d=current()
+  for(const button of grid.querySelectorAll('[data-look]')){
+    button.setAttribute('aria-pressed',String(!visiblePhoto(d)&&d.sample===button.dataset.look))
+  }
+  for(const button of grid.querySelectorAll('[data-wear]')){
+    button.setAttribute('aria-pressed',String((d.outfit[part]??'plain')===button.dataset.wear))
+  }
+}
+
+function showItems(keepPosition=false){
+  const active=layoutShelf(), groups=get('shelves'), scroll=grid.scrollTop
+  const focused=grid.contains(document.activeElement)?document.activeElement:null
+  groups.hidden=mode==='banner'
+  for(const button of groups.querySelectorAll('button')){
+    button.setAttribute('aria-pressed',String(button.dataset.shelf===active))
+  }
+  const tiles=active==='characters'?characterTiles():active==='wardrobe'?wardrobeTiles():accessoryTiles()
   grid.replaceChildren(...tiles)
-  grid.scrollTop=0
-  get('item-count').textContent=String(tiles.length).padStart(2,'0')
+  grid.classList.toggle('characters',active==='characters')
+  grid.scrollTop=keepPosition?scroll:0
+  get('item-count').textContent=String(active==='wardrobe'?tiles.length-1:tiles.length).padStart(2,'0')
+  refreshSelection()
+  if(focused){
+    tiles.find(candidate=>Object.entries(focused.dataset).every(([key,value])=>candidate.dataset[key]===value))?.focus({preventScroll:true})
+  }
 }
 
 function applyLanguage(){
@@ -148,6 +228,7 @@ function selectMode(next){
   stopDrag()
   mode=next
   message(null)
+  showItems()
   preview()
 }
 
@@ -156,6 +237,16 @@ get('banner').addEventListener('click',()=>selectMode('banner'))
 language.addEventListener('change',()=>{locale=language.value;applyLanguage()})
 guide.addEventListener('change',()=>{get('crop-guide').hidden=!guide.checked})
 get('upload').addEventListener('click',()=>file.click())
+get('back-photo').addEventListener('click',()=>{
+  stopDrag()
+  if(showSource(current(),'photo')){
+    shelf='accessories'
+    message(null)
+    showItems()
+    preview()
+    get('upload').focus({preventScroll:true})
+  }
+})
 
 file.addEventListener('change',async()=>{
   const photo=file.files[0]
@@ -169,6 +260,8 @@ file.addEventListener('change',async()=>{
     if(settlePhoto(target,ticket,decoded)&&current()===target){
       stopDrag()
       message('loaded')
+      if(mode==='profile')shelf='accessories'
+      showItems()
       preview()
     }
   }catch(error){
@@ -182,6 +275,8 @@ get('reset').addEventListener('click',()=>{
   stopDrag()
   clearDraft(current())
   message('resetDone')
+  if(mode==='profile')shelf='characters'
+  showItems()
   preview()
 })
 get('remove').addEventListener('click',()=>{
@@ -193,19 +288,56 @@ get('remove').addEventListener('click',()=>{
   message('removeDone')
   preview()
 })
-filters.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-category]')
+get('shelves').addEventListener('click',event=>{
+  const button=event.target.closest('[data-shelf]')
   if(!button)return
-  category=button.dataset.category
+  shelf=button.dataset.shelf
+  if(shelf==='wardrobe'){
+    stopDrag()
+    if(current().sample==='witch')selectLook(current(),'blank')
+    else showSource(current(),'sample')
+    message(null)
+  }
+  showItems()
+  preview()
+})
+filters.addEventListener('click',event=>{
+  const button=event.target.closest('button')
+  if(!button)return
+  if(button.dataset.category)category=button.dataset.category
+  else if(button.dataset.part)part=button.dataset.part
   showItems()
   filters.querySelector('[aria-pressed=true]').focus()
 })
 grid.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-kind]'),d=current()
+  const button=event.target.closest('button'),d=current()
   if(!button)return
+  if(button.dataset.look){
+    stopDrag()
+    selectLook(d,button.dataset.look)
+    message(null)
+    refreshSelection()
+    preview()
+    return
+  }
+  if(button.dataset.wear){
+    wear(d,part,button.dataset.wear==='plain'?null:button.dataset.wear)
+    message(null)
+    refreshSelection()
+    preview()
+    return
+  }
   if(d.layers.length>=maxLayers){message('layerLimit',true);return}
   stopDrag()
-  const layer=layerFor(button.dataset.kind,mode,++serial)
+  const kind=button.dataset.kind
+  const layer=layerFor(kind,mode,++serial)
+  if(mode==='profile'&&!visiblePhoto(d)&&d.sample!=='witch'){
+    const fit=dollAccessoryFit[kind]??dollAccessoryFit[items[kind].category]
+    if(fit){
+      const [x,y,scale]=fit
+      Object.assign(layer,{x,y,size:layer.size*scale})
+    }
+  }
   d.layers.push(layer)
   d.selected=layer.id
   message(null)
@@ -220,7 +352,7 @@ layerSelect.addEventListener('change',()=>{
 get('size').addEventListener('input',event=>{
   const value=Number(event.target.value)/100,d=current(),layer=selectedLayer(d)
   if(layer)layer.size=value
-  else if(d.photo){d.zoom=value;movePhoto(d,dimensions(),0,0)}
+  else if(visiblePhoto(d)){d.zoom=value;movePhoto(d,dimensions(),0,0)}
   updateRanges()
   draw()
 })
@@ -247,7 +379,7 @@ scene.addEventListener('pointerdown',event=>{
   scene.focus({preventScroll:true})
   setLayerOptions()
   draw()
-  if(!layer&&!d.photo)return
+  if(!layer&&!visiblePhoto(d))return
   pointer={id:event.pointerId,at:p,layer}
   scene.setPointerCapture(event.pointerId)
   scene.classList.add('drag')
@@ -266,7 +398,7 @@ for(const end of ['pointerup','pointercancel','lostpointercapture']){
 scene.addEventListener('keydown',event=>{
   const direction={ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowRight:[1,0],ArrowDown:[0,1]}[event.key]
   const d=current(),layer=selectedLayer(d)
-  if(!direction||(!layer&&!d.photo))return
+  if(!direction||(!layer&&!visiblePhoto(d)))return
   event.preventDefault()
   const step=event.shiftKey ? .035 : .008
   const [dx,dy]=direction.map(value=>value*step)
@@ -319,11 +451,12 @@ get('copy').addEventListener('click',async()=>{
 })
 
 applyLanguage()
-for(const key of ['village','cast']){
+for(const key of ['village','cast','doll']){
   const art=new Image()
   art.src='./'+key+'.png'
-  art.decode().then(()=>{assets[key]=art},()=>{}).finally(()=>{
-    pendingArt.delete(key==='village'?'banner':'profile')
+  art.decode().then(()=>{assets[key]=art},()=>{missingArt.add(key)}).finally(()=>{
+    pendingArt.delete(key)
+    if(layoutShelf()!=='accessories')showItems(true)
     showMessage()
     draw()
   })

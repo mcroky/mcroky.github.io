@@ -1,4 +1,5 @@
 import {drawItem,items} from './items.js'
+import {choices,drawDoll,lookNames,looks} from './wardrobe.js'
 
 export const formats={
   profile:{width:400,height:400},
@@ -13,7 +14,7 @@ const supported=/\.(jpe?g|png|webp|gif)$/i
 const imageTypes=new Set(['image/jpeg','image/png','image/webp','image/gif'])
 
 export function draft(){
-  return {photo:null,zoom:1,panX:0,panY:0,layers:[],selected:null,request:null}
+  return {photo:null,source:'sample',sample:'witch',outfit:{},zoom:1,panX:0,panY:0,layers:[],selected:null,request:null}
 }
 
 export function beginPhoto(target){
@@ -25,13 +26,39 @@ export function beginPhoto(target){
 export function settlePhoto(target,ticket,photo){
   if(target.request!==ticket)return false
   target.request=null
-  if(photo)Object.assign(target,{photo,zoom:1,panX:0,panY:0,selected:null})
+  if(photo)Object.assign(target,{photo,source:'photo',zoom:1,panX:0,panY:0,selected:null})
   return true
 }
 
 export function clearDraft(target){
   Object.assign(target,draft())
 }
+
+export function showSource(target,source){
+  if(source!=='sample'&&(source!=='photo'||!target.photo))return false
+  target.request=null
+  target.source=source
+  target.selected=null
+  return true
+}
+
+export function selectLook(target,name){
+  if(!lookNames.includes(name))return false
+  showSource(target,'sample')
+  target.sample=name
+  target.outfit=name==='witch'?{}:{...looks[name]}
+  return true
+}
+
+export function wear(target,part,item){
+  if(target.source!=='sample'||target.sample==='witch'||!Object.hasOwn(choices,part)||
+    (item!==null&&!choices[part].includes(item)))return false
+  if(item===null)delete target.outfit[part]
+  else target.outfit[part]=item
+  return true
+}
+
+export const visiblePhoto=target=>target.source==='photo'?target.photo:null
 
 export function imageDimensions(image){
   return [image.naturalWidth||image.width,image.naturalHeight||image.height]
@@ -69,8 +96,9 @@ export function cover(sw,sh,width,height,zoom=1,panX=0,panY=0){
 }
 
 export function movePhoto(target,format,dx,dy){
-  if(!target.photo)return
-  const [iw,ih]=imageDimensions(target.photo.picture)
+  const photo=visiblePhoto(target)
+  if(!photo)return
+  const [iw,ih]=imageDimensions(photo.picture)
   const {width,height}=format
   const p=cover(iw,ih,width,height,target.zoom,target.panX+dx,target.panY+dy)
   target.panX=(p.x+(p.w-width)/2)/width
@@ -109,7 +137,7 @@ function coverImage(ctx,image,width,height,zoom=1,panX=0,panY=0){
   ctx.drawImage(image,p.x,p.y,p.w,p.h)
 }
 
-function drawDemo(ctx,mode,width,height,assets){
+function drawDemo(ctx,mode,width,height,assets,target){
   if(mode==='banner'&&assets.village){
     coverImage(ctx,assets.village,width,height,1,0,-.11)
     return
@@ -135,9 +163,13 @@ function drawDemo(ctx,mode,width,height,assets){
     ctx.fillRect(x-r,y-1,r*2,2)
     ctx.fillRect(x-1,y-r,2,r*2)
   }
-  if(assets.cast&&mode==='profile'){
-    ctx.imageSmoothingEnabled=false
-    ctx.drawImage(assets.cast,866,44,363,363,20,13,363,363)
+  if(mode==='profile'){
+    if(target.sample==='witch'){
+      if(assets.cast){
+        ctx.imageSmoothingEnabled=false
+        ctx.drawImage(assets.cast,866,44,363,363,20,13,363,363)
+      }
+    }else if(assets.doll)drawDoll(ctx,assets.doll,target.outfit,23,22,354)
   }
   ctx.restore()
 }
@@ -149,10 +181,11 @@ export function drawScene(canvas,mode,target,assets){
   const ctx=canvas.getContext('2d')
   ctx.fillStyle='#192a27'
   ctx.fillRect(0,0,width,height)
-  if(target.photo){
-    coverImage(ctx,target.photo.picture,width,height,target.zoom,target.panX,target.panY)
+  const photo=visiblePhoto(target)
+  if(photo){
+    coverImage(ctx,photo.picture,width,height,target.zoom,target.panX,target.panY)
   }else{
-    drawDemo(ctx,mode,width,height,assets)
+    drawDemo(ctx,mode,width,height,assets,target)
   }
   for(const layer of target.layers){
     ctx.save()
