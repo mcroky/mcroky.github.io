@@ -1,4 +1,4 @@
-import {iris,looks,parts} from './wardrobe.js'
+import {iris,looks,parts,shadeIrisChannel} from './wardrobe.js'
 
 export const portraitFile='portrait-gallery.png'
 const tile=384
@@ -43,8 +43,11 @@ function recolor(ctx,box,tone){
     const value=r*.299+g*.587+b*.114
     const saturation=Math.max(r,g,b)-Math.min(r,g,b)
     if(value<33||value>205||saturation<20)continue
-    const light=value/reference
-    for(let channel=0;channel<3;channel++)data[i+channel]=tone[channel]*light*.9+data[i+channel]*.1
+    const light=Math.min(255,Math.round(value*128/reference))
+    const amount=Math.min(244,188+saturation)
+    for(let channel=0;channel<3;channel++){
+      data[i+channel]=shadeIrisChannel(tone[channel],light,data[i+channel],amount)
+    }
   }
   ctx.putImageData(frame,cx-rx,cy-ry)
 }

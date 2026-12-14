@@ -1,4 +1,4 @@
-import {items,drawItem} from './items.js'
+import {items,drawItemTile} from './items.js'
 import {languages,translate} from './lang.js'
 import {choices,drawDoll,drawWardrobeTile,lookNames,looks,parts} from './wardrobe.js'
 import {backdrops} from './backdrops.js'
@@ -154,11 +154,7 @@ function accessoryTiles(){
   const tiles=[]
   for(const [kind,item] of Object.entries(items)){
     if(category!=='all'&&item.category!==category)continue
-    tiles.push(tile('kind',kind,ctx=>{
-      ctx.translate(59,50)
-      ctx.scale(1.04,1.04)
-      drawItem(ctx,item)
-    }))
+    tiles.push(tile('kind',kind,ctx=>drawItemTile(ctx,kind)))
   }
   return tiles
 }

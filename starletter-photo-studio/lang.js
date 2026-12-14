@@ -31,8 +31,8 @@ feedback|의견 보내기 ↗|Feedback ↗|ご意見 ↗|反馈 ↗
 xLink|X 프로필 새 탭에서 열기|Open X profile in a new tab|Xのプロフィールを新しいタブで開く|在新标签页打开 X 主页
 threadsLink|Threads 프로필 새 탭에서 열기|Open Threads profile in a new tab|Threadsのプロフィールを新しいタブで開く|在新标签页打开 Threads 主页
 book|전자책 ↗|E-books ↗|電子書籍 ↗|电子书 ↗
-updates|업데이트 · v0.4.0|Updates · v0.4.0|更新 · v0.4.0|更新 · v0.4.0
-release|별빛 미남과 새로 그린 캐릭터 코디 10종을 만나보세요.|Meet the Starlight Prince and 10 newly illustrated looks.|星明かりの王子と、新しく描き直したコーデ10種が登場。|星光王子登场，10 款角色造型也已重绘。
+updates|업데이트 · v0.5.0|Updates · v0.5.0|更新 · v0.5.0|更新 · v0.5.0
+release|옷장과 액세서리 74종의 모양, 색, 미리보기를 다듬었어요.|Refined the shapes, colors, and previews of 74 wardrobe options and accessories.|着せ替えとアクセサリー計74種の形・色・プレビューを改善しました。|优化了共 74 款衣橱选项和配饰的造型、色彩与预览。
 support|더 좋은 앱을 위한 후원|Support the studio|スタジオを応援|支持工作室
 supportNote|더 좋은 앱을 만들 수 있도록 후원해주세요.|Your support helps us improve our apps.|より良いアプリ制作への応援をお願いします。|感谢支持我们制作更好的应用。
 bank|카카오뱅크 계좌번호|KakaoBank account number|カカオバンク口座番号|KakaoBank 账号

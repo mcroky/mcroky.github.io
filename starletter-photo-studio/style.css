@@ -72,6 +72,8 @@ input[type=checkbox],input[type=range]{accent-color:var(--honey)}
 .item-grid button:nth-child(3n+2){background:#2d3a35}
 .item-grid canvas{display:block;margin-inline:auto;width:59px;height:46px;pointer-events:none}
 .item-grid button[aria-pressed=true]{border-color:var(--honey);background:#384936}
+.item-grid button:is([data-kind],[data-wear]) canvas{width:86px;max-width:100%;height:auto}
+.item-grid button[data-wear=plain] .plain-tile{min-height:64px;line-height:64px}
 .item-grid.characters button{min-height:104px}
 .item-grid.characters canvas{width:88px;max-width:100%;height:auto}
 .item-grid.characters button:is([data-look=witch],[data-look=starlight]):not([aria-pressed=true]){border-color:#7c7557}
