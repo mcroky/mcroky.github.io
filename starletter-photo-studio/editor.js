@@ -1,5 +1,6 @@
 import {drawItem,items} from './items.js'
 import {choices,drawDoll,lookNames,looks} from './wardrobe.js'
+import {backdrops} from './backdrops.js'
 
 export const formats={
   profile:{width:400,height:400},
@@ -14,7 +15,7 @@ const supported=/\.(jpe?g|png|webp|gif)$/i
 const imageTypes=new Set(['image/jpeg','image/png','image/webp','image/gif'])
 
 export function draft(){
-  return {photo:null,source:'sample',sample:'witch',outfit:{},zoom:1,panX:0,panY:0,layers:[],selected:null,request:null}
+  return {photo:null,source:'sample',sample:'witch',backdrop:'village',outfit:{},zoom:1,panX:0,panY:0,layers:[],selected:null,request:null}
 }
 
 export function beginPhoto(target){
@@ -47,6 +48,13 @@ export function selectLook(target,name){
   showSource(target,'sample')
   target.sample=name
   target.outfit=name==='witch'?{}:{...looks[name]}
+  return true
+}
+
+export function selectBackdrop(target,name){
+  if(!Object.hasOwn(backdrops,name))return false
+  showSource(target,'sample')
+  target.backdrop=name
   return true
 }
 
@@ -138,9 +146,12 @@ function coverImage(ctx,image,width,height,zoom=1,panX=0,panY=0){
 }
 
 function drawDemo(ctx,mode,width,height,assets,target){
-  if(mode==='banner'&&assets.village){
-    coverImage(ctx,assets.village,width,height,1,0,-.11)
-    return
+  if(mode==='banner'){
+    const art=assets[target.backdrop]
+    if(art){
+      coverImage(ctx,art,width,height,1,0,target.backdrop==='village'?-.11:0)
+      return
+    }
   }
   const tone=ctx.createLinearGradient(0,0,width,height)
   tone.addColorStop(0,'#274d43')
@@ -178,7 +189,8 @@ export function drawScene(canvas,mode,target,assets){
   const {width,height}=formats[mode]
   if(canvas.width!==width)canvas.width=width
   if(canvas.height!==height)canvas.height=height
-  const ctx=canvas.getContext('2d')
+  // Every scene has an opaque background, so exported PNGs need no alpha channel.
+  const ctx=canvas.getContext('2d',{alpha:false})
   ctx.fillStyle='#192a27'
   ctx.fillRect(0,0,width,height)
   const photo=visiblePhoto(target)

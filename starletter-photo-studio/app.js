@@ -1,10 +1,11 @@
 import {items,drawItem} from './items.js'
 import {languages,translate} from './lang.js'
 import {choices,drawDoll,drawWardrobeTile,lookNames,looks,parts} from './wardrobe.js'
+import {backdrops} from './backdrops.js'
 import {
   formats, draft, beginPhoto, settlePhoto, clearDraft, readPhoto, maxLayers,
   layerFor, selectedLayer, moveLayer, movePhoto, hitLayer, drawScene, encode,
-  selectLook, showSource, visiblePhoto, wear
+  selectBackdrop, selectLook, showSource, visiblePhoto, wear
 } from './editor.js'
 
 const get=id=>document.getElementById(id)
@@ -12,7 +13,7 @@ const scene=get('scene'), file=get('file'), layerSelect=get('layer')
 const language=get('language'), guide=get('guide'), grid=get('item-grid'), filters=get('filters')
 const type=get('type'), download=get('download'), dialog=get('support-dialog')
 const drafts={profile:draft(),banner:draft()}, assets={}
-const pendingArt=new Set(['cast','doll','village']), missingArt=new Set()
+const pendingArt=new Set(), missingArt=new Set()
 const categories=['all','glasses','jewelry','makeup','decor']
 const dollAccessoryFit={
   glasses:[.50,.318,.58],jewelry:[.50,.355,.77],makeup:[.50,.313,.64],
@@ -21,16 +22,17 @@ const dollAccessoryFit={
   crown:[.50,.142,.82],crownMint:[.50,.142,.82],bow:[.62,.203,.73]
 }
 let mode='profile', shelf='characters', category='all', part='hair'
+let bannerShelf='backdrops'
 let serial=0, pointer=null, saving=false
 let locale=languages.includes(navigator.language.split('-')[0])?navigator.language.split('-')[0]:'ko'
 let status=null
 const t=key=>translate(locale,key)
 const current=()=>drafts[mode]
 const dimensions=()=>formats[mode]
-const sampleAsset=()=>mode==='banner'?'village':current().sample==='witch'?'cast':'doll'
-const layoutShelf=()=>mode==='banner'||(visiblePhoto(current())&&shelf==='wardrobe')?'accessories':shelf
+const sampleAsset=()=>mode==='banner'?current().backdrop:current().sample==='witch'?'cast':'doll'
+const layoutShelf=()=>mode==='banner'?bannerShelf:visiblePhoto(current())&&shelf==='wardrobe'?'accessories':shelf
 const canDownload=()=>!saving&&!current().request&&
-  (!!visiblePhoto(current())||(!pendingArt.has(sampleAsset())&&!missingArt.has(sampleAsset())))
+  !!(visiblePhoto(current())||assets[sampleAsset()])
 
 function message(key,error=false){
   status=key?{key,error}:null
@@ -39,9 +41,10 @@ function message(key,error=false){
 
 function showMessage(){
   const note=get('message')
-  const loading=current().request?t('loading'):''
+  const loading=current().request?t('loading'):!visiblePhoto(current())&&pendingArt.has(sampleAsset())?t('loadingSample'):''
   const missing=!visiblePhoto(current())&&missingArt.has(sampleAsset())
-  note.textContent=status?t(status.key):loading||(missing?t('missingArt'):'')
+  const missingKey=mode==='banner'&&sampleAsset()!=='village'?'retryBackdrop':'missingArt'
+  note.textContent=status?t(status.key):loading||(missing?t(missingKey):'')
   note.classList.toggle('error',!!status?.error||missing)
   download.disabled=!canDownload()
 }
@@ -99,7 +102,8 @@ function preview(){
   get('frame').classList.toggle('banner',mode==='banner')
   get('crop-guide').hidden=!guide.checked
   get('dimensions').textContent=width+' × '+height+' px'
-  get('image-label').textContent=t(visiblePhoto(d)?'myPhoto':mode==='profile'&&d.sample!=='witch'?d.sample:'sample')
+  const sample=mode==='banner'&&d.backdrop!=='village'?'backdrop-'+d.backdrop:mode==='profile'&&d.sample!=='witch'?d.sample:'sample'
+  get('image-label').textContent=t(visiblePhoto(d)?'myPhoto':sample)
   get('back-photo').hidden=!d.photo||!!visiblePhoto(d)
   setLayerOptions()
   showMessage()
@@ -172,6 +176,23 @@ function characterTiles(){
   }))
 }
 
+function backdropTiles(){
+  groupControls([],'category','')
+  return Object.entries(backdrops).map(([name,path])=>{
+    const button=document.createElement('button')
+    button.type='button'
+    button.dataset.backdrop=name
+    const thumbnail=new Image()
+    thumbnail.src='./'+path
+    thumbnail.loading='lazy'
+    thumbnail.alt=''
+    const label=document.createElement('span')
+    label.textContent=t('backdrop-'+name)
+    button.append(thumbnail,label)
+    return button
+  })
+}
+
 function wardrobeTiles(){
   groupControls(parts,'part',part)
   return [tile('wear','plain'),...choices[part].map(id=>tile('wear',id,ctx=>{
@@ -184,6 +205,9 @@ function refreshSelection(){
   for(const button of grid.querySelectorAll('[data-look]')){
     button.setAttribute('aria-pressed',String(!visiblePhoto(d)&&d.sample===button.dataset.look))
   }
+  for(const button of grid.querySelectorAll('[data-backdrop]')){
+    button.setAttribute('aria-pressed',String(!visiblePhoto(d)&&d.backdrop===button.dataset.backdrop))
+  }
   for(const button of grid.querySelectorAll('[data-wear]')){
     button.setAttribute('aria-pressed',String((d.outfit[part]??'plain')===button.dataset.wear))
   }
@@ -192,13 +216,15 @@ function refreshSelection(){
 function showItems(keepPosition=false){
   const active=layoutShelf(), groups=get('shelves'), scroll=grid.scrollTop
   const focused=grid.contains(document.activeElement)?document.activeElement:null
-  groups.hidden=mode==='banner'
   for(const button of groups.querySelectorAll('button')){
+    const name=button.dataset.shelf
+    button.hidden=name!=='accessories'&&(mode==='banner'?name!=='backdrops':name==='backdrops')
     button.setAttribute('aria-pressed',String(button.dataset.shelf===active))
   }
-  const tiles=active==='characters'?characterTiles():active==='wardrobe'?wardrobeTiles():accessoryTiles()
+  const tiles=active==='backdrops'?backdropTiles():active==='characters'?characterTiles():active==='wardrobe'?wardrobeTiles():accessoryTiles()
   grid.replaceChildren(...tiles)
   grid.classList.toggle('characters',active==='characters')
+  grid.classList.toggle('backdrops',active==='backdrops')
   grid.scrollTop=keepPosition?scroll:0
   get('item-count').textContent=String(active==='wardrobe'?tiles.length-1:tiles.length).padStart(2,'0')
   refreshSelection()
@@ -240,7 +266,8 @@ get('upload').addEventListener('click',()=>file.click())
 get('back-photo').addEventListener('click',()=>{
   stopDrag()
   if(showSource(current(),'photo')){
-    shelf='accessories'
+    if(mode==='banner')bannerShelf='accessories'
+    else shelf='accessories'
     message(null)
     showItems()
     preview()
@@ -260,7 +287,8 @@ file.addEventListener('change',async()=>{
     if(settlePhoto(target,ticket,decoded)&&current()===target){
       stopDrag()
       message('loaded')
-      if(mode==='profile')shelf='accessories'
+      if(mode==='banner')bannerShelf='accessories'
+      else shelf='accessories'
       showItems()
       preview()
     }
@@ -275,7 +303,8 @@ get('reset').addEventListener('click',()=>{
   stopDrag()
   clearDraft(current())
   message('resetDone')
-  if(mode==='profile')shelf='characters'
+  if(mode==='banner')bannerShelf='backdrops'
+  else shelf='characters'
   showItems()
   preview()
 })
@@ -291,6 +320,11 @@ get('remove').addEventListener('click',()=>{
 get('shelves').addEventListener('click',event=>{
   const button=event.target.closest('[data-shelf]')
   if(!button)return
+  if(mode==='banner'){
+    bannerShelf=button.dataset.shelf
+    showItems()
+    return
+  }
   shelf=button.dataset.shelf
   if(shelf==='wardrobe'){
     stopDrag()
@@ -312,6 +346,17 @@ filters.addEventListener('click',event=>{
 grid.addEventListener('click',event=>{
   const button=event.target.closest('button'),d=current()
   if(!button)return
+  if(button.dataset.backdrop){
+    stopDrag()
+    const name=button.dataset.backdrop
+    if(selectBackdrop(d,name)){
+      loadArt(name,backdrops[name])
+      message(null)
+      refreshSelection()
+      preview()
+    }
+    return
+  }
   if(button.dataset.look){
     stopDrag()
     selectLook(d,button.dataset.look)
@@ -450,14 +495,21 @@ get('copy').addEventListener('click',async()=>{
   }
 })
 
-applyLanguage()
-for(const key of ['village','cast','doll']){
+function loadArt(key,path){
+  if(assets[key]||pendingArt.has(key))return
+  missingArt.delete(key)
+  pendingArt.add(key)
   const art=new Image()
-  art.src='./'+key+'.png'
+  art.src='./'+path
   art.decode().then(()=>{assets[key]=art},()=>{missingArt.add(key)}).finally(()=>{
     pendingArt.delete(key)
-    if(layoutShelf()!=='accessories')showItems(true)
-    showMessage()
-    draw()
+    if((key==='cast'||key==='doll')&&mode==='profile'&&layoutShelf()!=='accessories')showItems(true)
+    if(sampleAsset()===key&&!visiblePhoto(current())){
+      showMessage()
+      draw()
+    }
   })
 }
+
+for(const key of ['village','cast','doll'])loadArt(key,key+'.png')
+applyLanguage()

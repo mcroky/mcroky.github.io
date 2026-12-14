@@ -31,8 +31,8 @@ feedback|의견 보내기 ↗|Feedback ↗|ご意見 ↗|反馈 ↗
 xLink|X 프로필 새 탭에서 열기|Open X profile in a new tab|Xのプロフィールを新しいタブで開く|在新标签页打开 X 主页
 threadsLink|Threads 프로필 새 탭에서 열기|Open Threads profile in a new tab|Threadsのプロフィールを新しいタブで開く|在新标签页打开 Threads 主页
 book|전자책 ↗|E-books ↗|電子書籍 ↗|电子书 ↗
-updates|업데이트 · v0.2.0|Updates · v0.2.0|更新 · v0.2.0|更新 · v0.2.0
-release|캐릭터 코디 10종, 머리·옷·신발·눈 색을 골라 꾸미는 옷장.|10 character looks and a wardrobe with hair, clothes, shoes and eye colors.|コーデ10種と、髪・服・靴・目の色を選べる着せ替え。|10 套角色造型，可自选发型、衣服、鞋子和眼睛颜色。
+updates|업데이트 · v0.3.0|Updates · v0.3.0|更新 · v0.3.0|更新 · v0.3.0
+release|대문용 픽셀 풍경 10종을 추가했어요.|Added 10 pixel-art header backgrounds.|ヘッダー用のドット絵背景を10種追加しました。|新增 10 款像素风横幅背景。
 support|더 좋은 앱을 위한 후원|Support the studio|スタジオを応援|支持工作室
 supportNote|더 좋은 앱을 만들 수 있도록 후원해주세요.|Your support helps us improve our apps.|より良いアプリ制作への応援をお願いします。|感谢支持我们制作更好的应用。
 bank|카카오뱅크 계좌번호|KakaoBank account number|カカオバンク口座番号|KakaoBank 账号
@@ -154,6 +154,20 @@ roseIris|장밋빛|Rose|ローズ|玫瑰粉
 slate|푸른 회색|Slate|青みがかった灰色|蓝灰
 tealIris|청록색|Teal|青緑|蓝绿
 rubyIris|루비색|Ruby|ルビー|宝石红
-violetIris|제비꽃색|Violet|スミレ色|紫罗兰`
+violetIris|제비꽃색|Violet|スミレ色|紫罗兰
+backdrops|샘플 배경|Sample backgrounds|サンプル背景|示例背景
+loadingSample|샘플 이미지를 불러오고 있어요.|Loading the sample image.|サンプル画像を読み込み中です。|正在加载示例图片。
+retryBackdrop|배경을 불러오지 못했어요. 같은 배경을 다시 선택해 주세요.|Could not load the background. Select it again to retry.|背景を読み込めませんでした。同じ背景をもう一度選んでください。|背景加载失败，请重新选择此背景。
+backdrop-village|별편지 마을|Starletter Village|星の便り村|星信村
+backdrop-cherry|벚꽃 우편길|Cherry Blossom Post Road|桜の郵便道|樱花邮路
+backdrop-harbor|노을 등대 항구|Sunset Lighthouse Harbor|夕焼けの灯台港|晚霞灯塔港
+backdrop-autumn|단풍 책방 골목|Maple Bookshop Lane|紅葉の本屋通り|枫叶书店巷
+backdrop-winter|첫눈 우체국|First Snow Post Office|初雪の郵便局|初雪邮局
+backdrop-garden|햇살 온실|Sunlit Greenhouse|ひだまりの温室|阳光温室
+backdrop-stars|한밤의 천문대|Midnight Observatory|真夜中の天文台|午夜天文台
+backdrop-market|여름 등불시장|Summer Lantern Market|夏の灯り市|夏夜灯笼市集
+backdrop-river|반딧불이 물레방앗간|Firefly Watermill|蛍の水車小屋|萤火水车坊
+backdrop-cloud|구름 위 편지마을|Cloudtop Letter Village|雲の上の手紙村|云端信件村
+backdrop-festival|달빛 축제 광장|Moon Festival Square|月祭りの広場|月光节广场`
 const dictionary=new Map(phrases.split('\n').map(row=>{const [key,...values]=row.split('|');return [key,values]}))
 export const translate=(locale,key)=>dictionary.get(key)?.[languages.indexOf(locale)]??key
