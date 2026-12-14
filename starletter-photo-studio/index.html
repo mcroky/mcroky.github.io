@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102320">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="사진 위에 아이템을 올려 나만의 X 프로필과 대문을 만드는 별편지 사진관">
+  <meta property="og:title" content="별편지 사진관">
+  <meta property="og:description" content="나만의 X 프로필과 대문을 꾸며 이미지로 저장하세요.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>별편지 사진관</title>
+  <link rel="icon" href="./moon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="top page">
+      <a class="studio-link" href="https://mcroky.github.io/roky-studio/">← Roky Studio</a>
+      <div class="top-right">
+        <a href="https://mcroky.github.io/starlight-village/" data-i="village">별편지 마을</a>
+        <label class="language">
+          <span class="sr" data-i="language">언어</span>
+          <select id="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">简体中文</option></select>
+        </label>
+      </div>
+    </div>
+  </header>
+  <main class="page">
+    <div class="intro">
+      <div class="identity">
+        <img src="./moon.svg" width="54" height="54" alt="">
+        <div><h1 data-i="title">별편지 사진관</h1><p data-i="tag">내 사진으로 꾸미는 X 프로필과 대문</p></div>
+      </div>
+      <p class="privacy" data-i="privacy">사진은 이 브라우저에서만 편집해요.</p>
+    </div>
+    <div class="workspace">
+      <section class="canvas-panel" aria-labelledby="preview-title">
+        <div class="panel-top">
+          <h2 id="preview-title" data-i="preview">미리보기</h2>
+          <div class="modes" role="group" data-a="format">
+            <button id="profile" type="button" aria-pressed="true" data-i="profile">프로필</button>
+            <button id="banner" type="button" aria-pressed="false" data-i="banner">대문</button>
+          </div>
+        </div>
+        <div class="work-surface" id="surface">
+          <div class="frame" id="frame">
+            <canvas id="scene" width="400" height="400" tabindex="0" aria-describedby="canvas-help" data-a="canvasLabel"></canvas>
+            <div class="crop-guide" id="crop-guide" aria-hidden="true"></div>
+          </div>
+          <span class="sr" id="canvas-help" data-i="canvasHelp">드래그나 방향키로 선택한 사진 또는 아이템을 옮길 수 있어요.</span>
+        </div>
+        <div class="canvas-caption"><span id="image-label" data-i="sample">예시 이미지</span><span id="dimensions">400 × 400 px</span></div>
+        <div class="canvas-tools">
+          <button type="button" id="upload" class="primary"><span aria-hidden="true">↑</span> <span data-i="upload">사진 선택</span></button>
+          <input id="file" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" hidden>
+          <label class="guide-toggle"><input id="guide" type="checkbox" checked> <span data-i="guide">잘림 가이드</span></label>
+          <button type="button" id="reset" class="text-button" data-i="reset">초기화</button>
+        </div>
+        <p class="message" id="message" role="status"></p>
+        <div class="download-row">
+          <label class="format-field"><span class="sr" data-i="filetype">파일 형식</span><select id="type"><option value="png">PNG</option><option value="jpg">JPG</option></select></label>
+          <button type="button" id="download" class="download"><span aria-hidden="true">↓</span> <span data-i="download">이미지 다운로드</span></button>
+        </div>
+      </section>
+      <aside class="tools" aria-label="편집 도구" data-a="tools">
+        <section class="tool-panel catalogue" aria-labelledby="items-title">
+          <div class="panel-top"><h2 id="items-title" data-i="items">아이템 선반</h2><span id="item-count" class="count"></span></div>
+          <div class="filters" id="filters" role="group" data-a="categories"></div>
+          <div class="item-grid" id="item-grid"></div>
+        </section>
+        <section class="tool-panel edits" aria-labelledby="edit-title">
+          <div class="panel-top"><h2 id="edit-title" data-i="adjust">선택한 요소</h2><button id="remove" class="text-button" type="button" data-i="remove" disabled>삭제</button></div>
+          <label class="layer-field"><span class="sr" data-i="layer">편집할 요소</span><select id="layer"></select></label>
+          <div class="ranges">
+            <label for="size"><span data-i="size">크기</span><output id="size-value" for="size"></output><input type="range" id="size" step="1"></label>
+            <label for="angle" id="angle-field"><span data-i="angle">회전</span><output id="angle-value" for="angle"></output><input type="range" id="angle" min="-180" max="180"></label>
+            <label for="opacity" id="opacity-field"><span data-i="opacity">불투명도</span><output id="opacity-value" for="opacity"></output><input type="range" id="opacity" min="15" max="100"></label>
+          </div>
+          <p class="adjust-note" data-i="move">미리보기에서 드래그해 위치를 옮기세요.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer page">
+    <div class="footer-links">
+      <a href="https://mcroky.github.io/roky-studio/#feedback" rel="noopener noreferrer" target="_blank" data-i="feedback">의견 보내기 ↗</a>
+      <a href="https://x.com/loki60542" rel="me noopener noreferrer" target="_blank" data-a="xLink">X ↗</a>
+      <a href="https://www.threads.com/@loki60542" rel="me noopener noreferrer" target="_blank" data-a="threadsLink">Threads ↗</a>
+      <a href="https://litt.ly/roky.studio" rel="noopener noreferrer" target="_blank" data-i="book">전자책 ↗</a>
+    </div>
+    <div class="footer-info">
+      <details class="releases"><summary data-i="updates">업데이트 · v0.1.0</summary><p data-i="release">프로필과 대문 편집, 아이템 24종, PNG·JPG 다운로드.</p></details>
+      <button type="button" id="support" class="text-button" data-i="support">더 좋은 앱을 위한 후원</button>
+    </div>
+  </footer>
+  <dialog id="support-dialog" aria-labelledby="support-title">
+    <h2 id="support-title" data-i="support">더 좋은 앱을 위한 후원</h2>
+    <p data-i="supportNote">더 좋은 앱을 만들 수 있도록 후원해주세요.</p>
+    <a href="https://buymeacoffee.com/roky.studio" rel="noopener noreferrer" target="_blank">Buy Me a Coffee ↗</a>
+    <div class="bank">
+      <label for="account" data-i="bank">카카오뱅크 계좌번호</label>
+      <input id="account" value="3333071025774" readonly>
+      <button type="button" id="copy" data-i="copy">번호 복사</button>
+      <p id="copy-status" role="status"></p>
+    </div>
+    <button type="button" id="support-close" data-i="close">닫기</button>
+  </dialog>
+  <noscript>사진관을 사용하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
