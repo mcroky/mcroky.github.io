@@ -1,6 +1,11 @@
 export function requireValue(ok,code='invalid'){ if(!ok) throw Error(code) }
 export const idOf=x=>typeof x==='string'&&/^[1-9]\d{0,19}$/.test(x)?x:null
 export const handle=x=>typeof x==='string'&&/^\w{1,32}$/.test(x)?x:''
+export function displayName(value){
+  if(typeof value!=='string')return ''
+  const name=value.trim()
+  return name.length<=120&&!/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(name)?name:''
+}
 export const validTime=t=>Number.isSafeInteger(t)&&t>=Date.UTC(2006,0)&&t<Date.UTC(2200,0)
 export const day=t=>new Date(t+9*3600000).toISOString().slice(0,10)
 export const month=t=>day(t).slice(0,7)
@@ -56,6 +61,16 @@ export function arrange(data,old){
       return r&&r[1]===row[1]&&r[2]===row[2]?[row[0],row[1],row[2],r[3]]:row
     })
   }
+  if(old?.displayNames?.length){
+    const live=new Map(next.rows.map(row=>[row[0],row]))
+    const prior=new Map(old.rows.map(row=>[row[0],row]))
+    const names=new Map((next.displayNames??[]).map(entry=>[entry[0],entry]))
+    for(const entry of old.displayNames){
+      const [uid,id]=entry,row=live.get(id),known=prior.get(id)
+      if(row?.[1]===uid&&known?.[1]===uid&&row[2]===known[2]&&!names.has(uid))names.set(uid,entry)
+    }
+    if(names.size)next.displayNames=[...names.values()]
+  }
   return {...next,...occupied(next.rows,old),saved:Date.now()}
 }
 export function compare(old,data){
@@ -71,11 +86,24 @@ export function compare(old,data){
   }
   const removed=before.size
   const unchanged=!!old&&old.owner===data.owner&&!added&&!changed&&!removed&&!renamed
-  const same=unchanged&&old.generated===data.generated&&old.username===data.username&&
+  const sameSnapshot=unchanged&&old.generated===data.generated&&old.username===data.username&&
     old.excluded===data.excluded&&old.held===data.held
-  const auto=!!old&&old.owner===data.owner&&!removed&&!changed&&!renamed&&data.held<=old.held&&
+  const oldNames=new Map((old?.displayNames??[]).map(([uid,id,label])=>[uid,[id,label]]))
+  let nameUpdates=0,onlyNewNames=true
+  for(const [uid,id,label] of data.displayNames??[]){
+    const prior=oldNames.get(uid)
+    if(!prior||prior[0]!==id||prior[1]!==label){
+      nameUpdates++
+      if(prior)onlyNewNames=false
+    }
+    oldNames.delete(uid)
+  }
+  nameUpdates+=oldNames.size
+  const enriched=sameSnapshot&&nameUpdates>0&&onlyNewNames&&!oldNames.size
+  const same=sameSnapshot&&!nameUpdates
+  const auto=enriched||!!old&&old.owner===data.owner&&!removed&&!changed&&!renamed&&data.held<=old.held&&
     old.generated>0&&data.generated>old.generated
-  return {added,removed,changed:changed+renamed,renamed,same,auto,unchanged}
+  return {added,removed,changed:changed+renamed,renamed,same,auto,unchanged,nameUpdates}
 }
 
 async function digest(s){
@@ -94,7 +122,7 @@ export async function backup(analysis,preferences){
 }
 // Validate only canonical fields. Legacy version-1 backups may omit display settings.
 export function validateAnalysis(data,stored=false){
-  const {owner,username,generated,rows,order,positions,excluded,held,saved}=data
+  const {owner,username,generated,rows,order,positions,excluded,held,saved,displayNames}=data
   if(stored)requireValue(validTime(saved))
   requireValue(idOf(owner)&&username===handle(username)&&(generated===0||validTime(generated)))
   requireValue([excluded,held].every(n=>Number.isSafeInteger(n)&&n>=0))
@@ -105,6 +133,8 @@ export function validateAnalysis(data,stored=false){
       requireValue(Number.isInteger(n)&&n>=0&&n<500000&&(!i||n>positions[i-1]))
   }
   const residents=new Set(order),ids=new Set()
+  if(displayNames!==undefined)requireValue(Array.isArray(displayNames)&&displayNames.length<=residents.size)
+  const nameSources=displayNames?.length?new Map():null
   requireValue(residents.size===order.length&&Array.isArray(rows)&&rows.length<=500000)
   let previous
   for(const row of rows){
@@ -114,8 +144,17 @@ export function validateAnalysis(data,stored=false){
     if(stored&&previous)requireValue(sortRows(previous,row)<=0)
     previous=row
     ids.add(id)
+    nameSources?.set(id,uid)
   }
-  return {owner,username,generated,rows:stored?rows:rows.sort(sortRows),...occupied(rows,data),excluded,held,saved:stored?saved:Date.now()}
+  const named=new Set()
+  for(const entry of displayNames??[]){
+    requireValue(Array.isArray(entry)&&entry.length===3)
+    const [uid,id,name]=entry
+    requireValue(idOf(uid)&&idOf(id)&&!named.has(uid)&&nameSources.get(id)===uid&&!!name&&displayName(name)===name)
+    named.add(uid)
+  }
+  return {owner,username,generated,rows:stored?rows:rows.sort(sortRows),...occupied(rows,data),excluded,held,saved:stored?saved:Date.now(),
+    ...(named.size?{displayNames}:{})}
 }
 export async function restore(text){
   const {version,checksum,data}=JSON.parse(text)

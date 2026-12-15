@@ -45,7 +45,7 @@ const sound=soundLease((enabled,failed)=>{
 })
 const soundIcon=on=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="'+(on?'M15 8q4 4 0 8M18 5q7 7 0 14':'M16 9l6 6m0-6-6 6')+'"/></svg>'
 let db,state,pending,opening=false,writing=false,view='home',uid='',zone=0,period='',offset=0,query='',syncNeeded=false
-let index,data,people,slots,months,places,sort='popular',dialogVersion=0
+let index,data,people,slots,months,places,profileNames,sort='popular',dialogVersion=0
 const date=x=>x?day(x):'—'
 const format=x=>x.toLocaleString(lang)
 const btn=(action,label,cls='',attrs='')=>'<button type="button" data-do="'+action+'" class="'+cls+'" '+attrs+'>'+label+'</button>'
@@ -60,12 +60,16 @@ const studio='https://mcroky.github.io/roky-studio/'
 const flower=p=>['rose','mint','iris'][slots.get(p.uid)%3]
 const escapeHtml=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char])
 const alias=p=>nickname(state?.nicknames?.names.get(p.uid))||''
-const residentName=p=>hide?t('resident')+' '+(slots.get(p.uid)+1):data===demo&&lang==='ko'?['솔','달비','봄'][p.uid-1]:alias(p)||(p.name?'@'+p.name:t('resident')+' '+(slots.get(p.uid)+1))
+function xDisplayName(p){
+  const record=profileNames?.get(p.uid)
+  return !hide&&record&&(!period||record.month<=period)?record.name:''
+}
+const residentName=p=>hide?t('resident')+' '+(slots.get(p.uid)+1):data===demo&&lang==='ko'?['솔','달비','봄'][p.uid-1]:alias(p)||xDisplayName(p)||(p.name?'@'+p.name:t('resident')+' '+(slots.get(p.uid)+1))
 const name=p=>escapeHtml(residentName(p))
-const searchable=p=>residentName(p)+(!hide&&p.name?' @'+p.name:'')
+const searchable=p=>[residentName(p),xDisplayName(p),!hide&&p.name?'@'+p.name:''].join(' ')
 function plaque(p){
   const label=residentName(p)
-  return '<span class="pinName">'+(label[0]==='@'&&label.length>10?'<span>'+escapeHtml(label.slice(0,-3))+'</span><b>'+escapeHtml(label.slice(-3))+'</b>':escapeHtml(label))+'</span>'
+  return '<span class="pinName">'+(label==='@'+p.name&&label.length>10?'<span>'+escapeHtml(label.slice(0,-3))+'</span><b>'+escapeHtml(label.slice(-3))+'</b>':escapeHtml(label))+'</span>'
 }
 const pinTitle=p=>'aria-label="'+name(p)+'" title="'+name(p)+'"'
 const stage=p=>growth(p).level
@@ -85,6 +89,14 @@ function prepare(){
     index=records(data)
     months=index.months
     slots=index.slots
+    profileNames=new Map()
+    if(data.displayNames?.length){
+      const terms=new Map(data.displayNames.map(([uid,id,name])=>[id,{uid,name}]))
+      for(const [id,,time] of data.rows){
+        const entry=terms.get(id)
+        if(entry)profileNames.set(entry.uid,{name:entry.name,month:month(time)})
+      }
+    }
   }
   const visible=index.through(period)
   people=visible.people
@@ -230,7 +242,9 @@ function panel(){
     const next=p&&milestones.find(n=>n>p.total)
     const traits=p&&character(slots.get(p.uid))
     if(p)return heading(t('garden')+(period?' · '+period:'')+' · '+t('stages').split(',')[stage(p)],name(p),p)+
-      (!hide&&state?.active?'<div class="residentIdentity">'+(alias(p)&&p.name?'<span>@'+p.name+'</span>':'')+btn('nickname',t('editNickname'),'secondary')+'</div>':'')+
+      (!hide&&state?.active?'<div class="residentIdentity">'+
+        (alias(p)&&xDisplayName(p)&&alias(p)!==xDisplayName(p)?'<span>'+escapeHtml(xDisplayName(p))+'</span>':'')+
+        ((alias(p)||xDisplayName(p))&&p.name?'<span>@'+p.name+'</span>':'')+btn('nickname',t('editNickname'),'secondary')+'</div>':'')+
       '<div class="personality">'+t('character')+' · '+t('nature').split(',')[traits.nature]+'　✦　'+t('pets').split(',')[traits.pet]+'</div>'+
       btn('estates','<b>'+t('houses').split(',')[rankOf(p.total)]+'</b><small>'+(next?t('grow',format(next-p.total)):t('evolution'))+'　›</small>','rankCard','title="'+t('evolution')+'"')+
       band(t('all'),t('flowers',format(p.total)))+band(t('first'),date(p.first))+band(t('recent'),date(p.last))+
@@ -334,8 +348,9 @@ function openWorld(){
     for(const p of people.values()){
       const label=residentName(p).toLowerCase().replace(/^@/,'')
       const original=!hide?p.name.toLowerCase():''
-      if(label===handle||original===handle)return places.indexOf(Math.floor(slots.get(p.uid)/3))
-      if(partial<0&&(label.includes(handle)||original.includes(handle)))partial=Math.floor(slots.get(p.uid)/3)
+      const display=xDisplayName(p).toLowerCase()
+      if(label===handle||original===handle||display===handle)return places.indexOf(Math.floor(slots.get(p.uid)/3))
+      if(partial<0&&(label.includes(handle)||original.includes(handle)||display.includes(handle)))partial=Math.floor(slots.get(p.uid)/3)
     }
     return partial<0?-1:places.indexOf(partial)
   }
@@ -415,7 +430,7 @@ function settings(){
   popup(t('settings'),switches+mixer+backups+
     btn('guide',icon('guide',28)+t('guide')+'　›','guideLink')+
     '<div class="studio">'+link(studio+'#feedback',t('feedback'))+link('https://x.com/loki60542','X')+link('https://www.threads.com/@loki60542','Threads')+link('https://litt.ly/roky.studio',t('book'))+'</div>'+
-    '<details><summary>'+t('update')+' · v0.6.2　⌄</summary><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
+    '<details><summary>'+t('update')+' · v0.6.3　⌄</summary><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
 }
 function dismiss(){
   const hadPreview=!!modal.querySelector('.scenery')
@@ -529,7 +544,8 @@ async function write(kind,automatic=false){
     resetView()
     if(kind==='apply'||kind==='recover'){
       const delta=compare(prior,next)
-      popup(t('ok'),info(next)+(prior?'<p>'+t('changes',delta.added,delta.removed,delta.changed)+'</p>':''),btn('close',t('mail'),'primary'))
+      popup(t('ok'),info(next)+(prior?'<p>'+t('changes',delta.added,delta.removed,delta.changed)+'</p>':'')+
+        (delta.nameUpdates?'<p>'+t('xDisplayCount',format(delta.nameUpdates))+'</p>':''),btn('close',t('mail'),'primary'))
       try{navigator.storage?.persist?.().catch(()=>{})}catch{}
     }
   }catch(e){error(e.message);if(e.message==='stale')syncNeeded=true}
@@ -560,6 +576,7 @@ function importFile(file,mode){
       const message=snapshot.damaged?'<p role="alert">'+t('recoverConfirm')+'</p>':
         old?'<p>'+t('changes',diff.added,diff.removed,diff.changed)+'</p>'+
           (diff.renamed?'<p>'+t('renamed',diff.renamed)+'</p>':'')+
+          (diff.nameUpdates?'<p>'+t('xDisplayCount',format(diff.nameUpdates))+'</p>':'')+
           (next.held>old.held?'<p role="alert">'+t('moreHeld')+'</p>':'')+
           '<p>'+t('confirm')+'</p>':''
       const account=hide||prefs?.hide?t('hide'):next.username?'@'+next.username:next.owner

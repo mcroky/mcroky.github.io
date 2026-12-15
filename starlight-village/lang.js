@@ -1,4 +1,6 @@
 const copy=`title|별편지 마을|Starletter Village|星便りの村|星信小镇
+xDisplayUpdate|X 기록 ZIP에 담긴 프로필 표시 이름을 집과 우체통에 보여줘요.|Shows profile display names from your X archive on houses and in the mailbox.|X のアーカイブにある表示名を家と郵便受けに表示します。|在房屋和邮箱中显示 X 存档中的个人资料显示名称。
+xDisplayCount|X 프로필 표시 이름 {0}개를 반영해요.|Applying {0} X profile display names.|X の表示名を {0} 件反映します。|将更新 {0} 个 X 个人资料显示名称。
 editNickname|별명 편집|Edit nickname|ニックネームを編集|编辑昵称
 nicknameLabel|마을에서 부를 이름|Name in your village|村で呼ぶ名前|村里的称呼
 nicknameHint|이 브라우저에만 저장돼요. 30자까지 입력할 수 있고, 비우면 다시 X 아이디를 표시해요.|Saved in this browser. Use up to 30 characters, or leave blank to show the X handle.|このブラウザーに保存します。30文字まで入力できます。空欄にすると X のユーザー名を表示します。|仅保存在此浏览器中。最多输入 30 个字符，留空则显示 X 用户名。
