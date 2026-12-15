@@ -163,10 +163,10 @@ export function validateAnalysis(data,stored=false){
       requireValue(Number.isInteger(n)&&n>=0&&n<500000&&(!i||n>positions[i-1]))
   }
   const residents=new Set(order),ids=new Set()
+  requireValue(residents.size===order.length&&Array.isArray(rows)&&rows.length<=500000)
   if(displayNames!==undefined)requireValue(Array.isArray(displayNames)&&displayNames.length<=residents.size)
   if(displayNameHistory!==undefined)requireValue(Array.isArray(displayNameHistory)&&displayNameHistory.length+(displayNames?.length??0)<=rows.length)
   const nameSources=displayNames?.length||displayNameHistory?.length?new Map():null
-  requireValue(residents.size===order.length&&Array.isArray(rows)&&rows.length<=500000)
   let previous
   for(const row of rows){
     requireValue(Array.isArray(row)&&row.length===4)
