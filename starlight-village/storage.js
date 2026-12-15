@@ -1,4 +1,4 @@
-import {compare,validateAnalysis} from './core.js'
+import {compare,idOf,validateAnalysis} from './core.js'
 
 // All reads, checked exports and writes see a serial order on the same object store.
 export function openVillage(onLost=()=>{}){
@@ -68,17 +68,18 @@ export function transition(old,{revision,kind,data,automatic=false}){
 }
 
 const storageError=e=>Error(e?.name==='QuotaExceededError'?'quota':'storage')
-function locked(db,write,visit,readMask=false){
+function locked(db,write,visit,preferences=false){
   return new Promise((resolve,reject)=>{
     let result,fault,tx
     try{
       tx=db.transaction('village',write?'readwrite':'readonly')
       const store=tx.objectStore('village')
       // Both requests run in issue order inside the same transaction.
-      const mask=readMask?store.get('hide'):null
+      const mask=preferences?store.get('hide'):null
+      const nicknames=preferences?store.get('nicknames'):null
       const read=store.get('state')
       read.onsuccess=()=>{
-        try{result=visit(read.result,store,mask?.result)}
+        try{result=visit(read.result,store,mask?.result,nicknames?.result)}
         catch(e){fault=e.name==='QuotaExceededError'?storageError(e):e;tx.abort()}
       }
       tx.onabort=()=>reject(fault||storageError(tx.error))
@@ -87,20 +88,51 @@ function locked(db,write,visit,readMask=false){
   })
 }
 
+export function nickname(value){
+  if(typeof value!=='string')return null
+  const name=value.trim()
+  return name.length<=30&&!/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(name)?name:null
+}
+
+function residentNames(record,owner){
+  if(!owner||record?.owner!==owner||!(record.names instanceof Map))return null
+  return record
+}
+
 export function transact(db,change,known){
-  return locked(db,!!change,(raw,store,mask)=>{
+  return locked(db,!!change,(raw,store,mask,nicknames)=>{
     const cached=!change&&known&&!known.damaged&&raw?.revision===known.revision&&supported(raw)&&
        known.active?.owner===raw?.active?.owner
     const old=cached?known:storedState(raw)
-    if(!change)return {...old,mask}
+    if(!change)return {...old,mask,nicknames:residentNames(nicknames,old.active?.owner)}
     if(change.data)change={...change,data:validateAnalysis(change.data,true)}
     const next=transition(old,change)
     store.put(next,'state')
+    if(change.kind==='reset'||change.kind==='recover'){
+      store.delete('nicknames')
+      nicknames=null
+    }
     if(change.kind==='reset'||change.hide===true){
       mask=change.kind!=='reset'
       store.put(mask,'hide')
     }
-    return {...next,mask}
+    return {...next,mask,nicknames:residentNames(nicknames,next.active?.owner)}
+  },true)
+}
+
+export function saveNickname(db,snapshot,uid,value){
+  return locked(db,true,(raw,store,mask,nicknames)=>{
+    if(!snapshot?.active||raw?.revision!==snapshot.revision||raw?.active?.owner!==snapshot.active.owner)throw Error('stale')
+    if(mask===true||!supported(raw)||!idOf(uid)||!raw.active.order?.includes(uid))throw Error('stale')
+    const name=nickname(value)
+    if(name===null)throw Error('nicknameInvalid')
+    const owner=raw.active.owner
+    const names=new Map(residentNames(nicknames,owner)?.names)
+    if(name)names.set(uid,name)
+    else names.delete(uid)
+    const saved={owner,names,stamp:crypto.randomUUID()}
+    store.put(saved,'nicknames')
+    return saved
   },true)
 }
 

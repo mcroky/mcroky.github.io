@@ -330,6 +330,10 @@ dialog h3{margin:0;color:#91602e;font-size:14px}
 .portrait{position:relative}
 .portrait::after{content:"";position:absolute;inset:0;background:inherit;clip-path:inset(60% 0 0);filter:hue-rotate(var(--dye))}
 .personality{color:#386355;font-weight:650;font-size:14px;margin:-5px 0 0;line-height:1.5}
+.residentIdentity{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 14px}
+.residentIdentity span{font-size:.86em;overflow-wrap:anywhere}
+#nicknameForm{display:grid;gap:8px}
+#nicknameForm input{width:100%;min-width:0}
 .demolink{flex-wrap:wrap;gap:3px 12px}
 .demolink .worldKey{margin-right:auto;display:flex;align-items:center;gap:7px;color:#fff2ce;font-size:15px}
 dialog.worldDialog{width:min(95vw,930px);max-height:96dvh;padding:20px 24px}

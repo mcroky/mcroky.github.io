@@ -8,7 +8,7 @@ import {character} from './life.js'
 import {drawLane,drawAlbum,seasonOf,growth,milestones,rankOf} from './landscape.js'
 import {playback} from './playback.js'
 import {yearSample,reel} from './tour.js'
-import {openVillage,transact,checkedExport,saveMask} from './storage.js'
+import {openVillage,transact,checkedExport,saveMask,saveNickname,nickname} from './storage.js'
 import {records,roster} from './records.js'
 import {fileReader} from './files.js'
 import {arrange,backup,compare,counts,day,month,sample} from './core.js'
@@ -58,10 +58,14 @@ const link=(u,title)=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer"
 const guideURL=()=>'https://help.x.com/'+(lang==='zh-CN'?'zh-cn':lang)+'/managing-your-account/how-to-download-your-x-archive'
 const studio='https://mcroky.github.io/roky-studio/'
 const flower=p=>['rose','mint','iris'][slots.get(p.uid)%3]
-const name=p=>hide?t('resident')+' '+(slots.get(p.uid)+1):data===demo&&lang==='ko'?['솔','달비','봄'][p.uid-1]:p.name?'@'+p.name:t('resident')+' '+(slots.get(p.uid)+1)
+const escapeHtml=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char])
+const alias=p=>nickname(state?.nicknames?.names.get(p.uid))||''
+const residentName=p=>hide?t('resident')+' '+(slots.get(p.uid)+1):data===demo&&lang==='ko'?['솔','달비','봄'][p.uid-1]:alias(p)||(p.name?'@'+p.name:t('resident')+' '+(slots.get(p.uid)+1))
+const name=p=>escapeHtml(residentName(p))
+const searchable=p=>residentName(p)+(!hide&&p.name?' @'+p.name:'')
 function plaque(p){
-  const label=name(p)
-  return '<span class="pinName">'+(label.length>10?'<span>'+label.slice(0,-3)+'</span><b>'+label.slice(-3)+'</b>':label)+'</span>'
+  const label=residentName(p)
+  return '<span class="pinName">'+(label[0]==='@'&&label.length>10?'<span>'+escapeHtml(label.slice(0,-3))+'</span><b>'+escapeHtml(label.slice(-3))+'</b>':escapeHtml(label))+'</span>'
 }
 const pinTitle=p=>'aria-label="'+name(p)+'" title="'+name(p)+'"'
 const stage=p=>growth(p).level
@@ -211,7 +215,7 @@ function periodPicker(){
 function list(){
   const time=view==='time'
   const size=4
-  const {persons,amount:n,total}=roster(people,time?'':period,time?'popular':sort,query,name)
+  const {persons,amount:n,total}=roster(people,time?'':period,time?'popular':sort,query,searchable)
   if(offset>=persons.length)offset=0
   const page=persons.slice(offset,offset+size)
   return '<p class="summary" aria-live="polite">'+t('total',format(persons.length),format(total))+'</p>'+
@@ -226,6 +230,7 @@ function panel(){
     const next=p&&milestones.find(n=>n>p.total)
     const traits=p&&character(slots.get(p.uid))
     if(p)return heading(t('garden')+(period?' · '+period:'')+' · '+t('stages').split(',')[stage(p)],name(p),p)+
+      (!hide&&state?.active?'<div class="residentIdentity">'+(alias(p)&&p.name?'<span>@'+p.name+'</span>':'')+btn('nickname',t('editNickname'),'secondary')+'</div>':'')+
       '<div class="personality">'+t('character')+' · '+t('nature').split(',')[traits.nature]+'　✦　'+t('pets').split(',')[traits.pet]+'</div>'+
       btn('estates','<b>'+t('houses').split(',')[rankOf(p.total)]+'</b><small>'+(next?t('grow',format(next-p.total)):t('evolution'))+'　›</small>','rankCard','title="'+t('evolution')+'"')+
       band(t('all'),t('flowers',format(p.total)))+band(t('first'),date(p.first))+band(t('recent'),date(p.last))+
@@ -327,13 +332,14 @@ function openWorld(){
     if(!handle)return -1
     let partial=-1
     for(const p of people.values()){
-      const label=name(p).toLowerCase().replace(/^@/,'')
-      if(label===handle)return places.indexOf(Math.floor(slots.get(p.uid)/3))
-      if(partial<0&&label.includes(handle))partial=Math.floor(slots.get(p.uid)/3)
+      const label=residentName(p).toLowerCase().replace(/^@/,'')
+      const original=!hide?p.name.toLowerCase():''
+      if(label===handle||original===handle)return places.indexOf(Math.floor(slots.get(p.uid)/3))
+      if(partial<0&&(label.includes(handle)||original.includes(handle)))partial=Math.floor(slots.get(p.uid)/3)
     }
     return partial<0?-1:places.indexOf(partial)
   }
-  releaseMap=world(modal.querySelector('.worldBody'),{members,places,current:zone,name,locate,t,visit:k=>{
+  releaseMap=world(modal.querySelector('.worldBody'),{members,places,current:zone,name:residentName,locate,t,visit:k=>{
     if(!places.includes(k))return
     dismiss()
     zone=k;uid='';zoomed=false;centre()
@@ -356,6 +362,41 @@ function popup(title,body,buttons=btn('close',t('close'),'primary')){
 function guide(){
   popup(t('guide'),['steps','steps2','steps3'].map((k,i)=>'<article>'+icon(['new','rose','moon'][i],38)+'<p>'+t(k)+'</p></article>').join('')+'<p>'+link(guideURL(),t('get'))+'</p><details><summary>'+t('find')+'　⌄</summary><p>'+t('files')+'</p></details><details><summary>'+t('world')+' · '+t('insights')+'　⌄</summary><p>'+t('walkGuide')+'</p></details><details><summary>'+t('memories')+' · '+t('share')+'　⌄</summary><p>'+t('photoGuide')+'</p></details><p>'+t('learn')+'</p><p>'+t('warning')+'</p>',selectFile()+btn('close',t('back')))
 }
+function editNickname(){
+  const p=people.get(uid)
+  if(!p||!db||!state?.active||hide||view!=='person')return
+  popup(t('editNickname'),'<form id="nicknameForm"><label for="residentNickname">'+t('nicknameLabel')+'</label>'+
+    '<input id="residentNickname" maxlength="30" autocomplete="off"><p>'+t('nicknameHint')+'</p>'+
+    '<p id="nicknameError" role="alert" hidden></p></form>',
+    btn('close',t('cancel'),'secondary')+'<button type="submit" class="primary" form="nicknameForm">'+t('nicknameSave')+'</button>')
+  const input=modal.querySelector('#residentNickname')
+  input.value=alias(p)
+  input.focus()
+}
+async function writeNickname(form){
+  if(writing||opening||hide||!db||!state?.active||view!=='person'||!people.has(uid))return
+  const warning=form.querySelector('#nicknameError')
+  const input=form.querySelector('input')
+  writing=true
+  input.disabled=true
+  try{
+    const nicknames=await saveNickname(db,state,uid,input.value)
+    state={...state,nicknames}
+    dismiss()
+    render()
+    app.querySelector('[data-do="nickname"]')?.focus({preventScroll:true})
+    preference('village-change',nicknames.stamp)
+    signal('reload')
+  }catch(e){
+    warning.textContent=t(e.message==='nicknameInvalid'?'nicknameInvalid':e.message==='stale'?'stale':'storage')
+    warning.hidden=false
+    if(e.message==='stale')syncNeeded=true
+  }finally{
+    input.disabled=false
+    writing=false
+    if(syncNeeded)refresh()
+  }
+}
 function settings(){
   const switches='<section class="prefs"><h3>'+t('screen')+'</h3>'+
     '<label>'+t('hide')+'<input type="checkbox" id="mask" '+(hide?'checked':'')+'></label>'+
@@ -374,7 +415,7 @@ function settings(){
   popup(t('settings'),switches+mixer+backups+
     btn('guide',icon('guide',28)+t('guide')+'　›','guideLink')+
     '<div class="studio">'+link(studio+'#feedback',t('feedback'))+link('https://x.com/loki60542','X')+link('https://www.threads.com/@loki60542','Threads')+link('https://litt.ly/roky.studio',t('book'))+'</div>'+
-    '<details><summary>'+t('update')+' · v0.6.1　⌄</summary><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
+    '<details><summary>'+t('update')+' · v0.6.2　⌄</summary><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
 }
 function dismiss(){
   const hadPreview=!!modal.querySelector('.scenery')
@@ -551,6 +592,11 @@ async function refresh(){
       hide=masked
       resetView()
       if(state.damaged)recovery()
+    }else if(before.nicknames?.stamp!==latest.nicknames?.stamp){
+      state=latest
+      hide=masked
+      dismiss()
+      render()
     }
     syncDisplay(null,masked)
   }catch{if(conn===db&&before===state)unavailable()}
@@ -623,6 +669,7 @@ function action(key){
   }
   if(k==='close')return dismiss()
   if(k==='settings')return settings()
+  if(k==='nickname')return editNickname()
   if(k==='delta'){
     const diff=compare(state.previous,data)
     const prior=new Set(state.previous.rows.map(r=>r[0]))
@@ -679,6 +726,11 @@ function action(key){
 document.addEventListener('click',e=>{
   const target=e.target.closest('button[data-do]')
   if(target)action(target.dataset.do)
+})
+modal.addEventListener('submit',e=>{
+  if(e.target.id!=='nicknameForm')return
+  e.preventDefault()
+  writeNickname(e.target)
 })
 document.addEventListener('input',e=>{
   if(e.target.id==='volume'){

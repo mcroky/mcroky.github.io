@@ -1,4 +1,10 @@
 const copy=`title|별편지 마을|Starletter Village|星便りの村|星信小镇
+editNickname|별명 편집|Edit nickname|ニックネームを編集|编辑昵称
+nicknameLabel|마을에서 부를 이름|Name in your village|村で呼ぶ名前|村里的称呼
+nicknameHint|이 브라우저에만 저장돼요. 30자까지 입력할 수 있고, 비우면 다시 X 아이디를 표시해요.|Saved in this browser. Use up to 30 characters, or leave blank to show the X handle.|このブラウザーに保存します。30文字まで入力できます。空欄にすると X のユーザー名を表示します。|仅保存在此浏览器中。最多输入 30 个字符，留空则显示 X 用户名。
+nicknameSave|별명 저장|Save nickname|ニックネームを保存|保存昵称
+nicknameInvalid|별명을 30자 이내의 일반 글자로 입력해 주세요.|Enter up to 30 characters without control characters.|制御文字を使わず、30文字以内で入力してください。|请输入 30 个以内的字符，请勿使用控制字符。
+nicknameUpdate|주민의 집에서 마을 별명을 붙일 수 있어요.|Give residents nicknames in their homes.|住民の家からニックネームを付けられます。|可以在居民的家中设置昵称。
 stableUpdate|복구, 이름 가리기와 백업 개선|Improved recovery, name masking and backups|復元、名前の非表示とバックアップを改善|改进恢复、姓名隐藏和备份
 undoUnavailable|직전 기록을 읽지 못해 되돌리기를 껐어요. 지금 마을은 열고 백업할 수 있어요.|Undo is unavailable because the previous record is unreadable. You can still view and back up this village.|直前の記録が読めないため元に戻せません。現在の村は表示とバックアップができます。|无法读取上一份记录，已停用撤销。仍可查看和备份当前小镇。
 maskError|설정을 저장하지 못해 지금은 이름을 가렸어요. 새로 열면 이름이 보일 수 있어요. 저장 공간을 확인하세요.|Names are hidden for now. The setting could not be saved and names may reappear on reload. Check your storage.|設定を保存できず、一時的に名前を隠しています。再読み込みで表示される場合があります。空き容量をご確認ください。|设置未能保存，已暂时隐藏姓名。重新打开后可能会显示姓名，请检查存储空间。
