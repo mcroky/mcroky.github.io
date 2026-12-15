@@ -1,6 +1,6 @@
 // The worker loads with the app. Repeat imports can use it after disconnection.
 // Cancellation releases the worker processing the ZIP. Late events have no owner.
-export function fileReader(make=()=>new Worker('./reader.js',{type:'module'})){
+export function fileReader(make=()=>new Worker('./reader.js?v=0.6.5',{type:'module'})){
   let worker,request,serial=0
   function release(){
     request=null

@@ -1,6 +1,6 @@
 import * as zip from './zip.js'
-import {parseArchive} from './archive.js'
-import {restore} from './core.js'
+import {parseArchive} from './archive.js?v=0.6.5'
+import {restore} from './core.js?v=0.6.5'
 self.onmessage=async ({data:{file,mode,id}})=>{
   try{
     if(mode==='backup'&&file.size>80*1024*1024)throw Error('large')

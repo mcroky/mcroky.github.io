@@ -1,4 +1,4 @@
-import {compare,idOf,validateAnalysis} from './core.js'
+import {compare,idOf,validateAnalysis} from './core.js?v=0.6.5'
 
 // All reads, checked exports and writes see a serial order on the same object store.
 export function openVillage(onLost=()=>{}){

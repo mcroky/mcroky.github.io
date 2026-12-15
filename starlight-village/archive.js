@@ -1,4 +1,4 @@
-import {requireValue as check, idOf, handle, displayName, displayNameFields, validTime, sortRows} from './core.js'
+import {requireValue as check, idOf, handle, displayName, displayNameFields, validTime, sortRows} from './core.js?v=0.6.5'
 const MB=1024*1024
 // Twitter date strings are not a required Date.parse format on mobile browsers.
 export function timestamp(raw){

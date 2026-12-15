@@ -8,11 +8,11 @@ import {character} from './life.js'
 import {drawLane,drawAlbum,seasonOf,growth,milestones,rankOf} from './landscape.js'
 import {playback} from './playback.js'
 import {yearSample,reel} from './tour.js'
-import {openVillage,transact,checkedExport,saveMask,saveNickname,nickname} from './storage.js'
+import {openVillage,transact,checkedExport,saveMask,saveNickname,nickname} from './storage.js?v=0.6.5'
 import {records,roster} from './records.js'
-import {fileReader} from './files.js'
-import {arrange,backup,compare,counts,day,month,sample} from './core.js'
-import {translator,languages} from './lang.js'
+import {fileReader} from './files.js?v=0.6.5'
+import {arrange,backup,compare,counts,day,month,sample} from './core.js?v=0.6.5'
+import {translator,languages} from './lang.js?v=0.6.5'
 
 const app=document.querySelector('#app'), modal=document.querySelector('#modal')
 const demo=sample(),reader=fileReader()
@@ -233,7 +233,10 @@ function list(){
   const {persons,amount:n,total}=roster(people,time?'':period,time?'popular':sort,query,searchable)
   if(offset>=persons.length)offset=0
   const page=persons.slice(offset,offset+size)
+  const nameRefresh=!time&&period&&state?.active&&!hide&&!data.displayNameHistory?.length&&
+    page.some(p=>p.name&&!alias(p)&&!xDisplayName(p))
   return '<p class="summary" aria-live="polite">'+t('total',format(persons.length),format(total))+'</p>'+
+    (nameRefresh?'<div class="nameRefresh"><p id="name-refresh-hint">'+t('nameRefreshHint')+'</p>'+btn('zip',t('nameRefresh'),'secondary','aria-describedby="name-refresh-hint"')+'</div>':'')+
     (page.map(p=>btn('person:'+p.uid,'<i class="medallion">'+portrait(p)+icon(flower(p),36)+'</i><span>'+name(p)+'<small>'+(time||!period?t('recent')+' · '+date(p.last):period)+'</small></span><b>'+t('flowers',format(n(p)))+'</b> ›','row')).join('')||'<p class="notice">'+t('empty')+'</p>')+
     (persons.length>size?'<div class="paging">'+btn('prev','‹ '+t('prev'),'',offset?'':'disabled')+'<span>'+(offset/size+1)+' / '+Math.ceil(persons.length/size)+'</span>'+btn('next',t('next')+' ›','',offset+size<persons.length?'':'disabled')+'</div>':'')
 }
@@ -433,7 +436,7 @@ function settings(){
   popup(t('settings'),switches+mixer+backups+
     btn('guide',icon('guide',28)+t('guide')+'　›','guideLink')+
     '<div class="studio">'+link(studio+'#feedback',t('feedback'))+link('https://x.com/loki60542','X')+link('https://www.threads.com/@loki60542','Threads')+link('https://litt.ly/roky.studio',t('book'))+'</div>'+
-    '<details><summary>'+t('update')+' · v0.6.4　⌄</summary><p>2026-12-15 · '+t('xNameHistoryUpdate')+'</p><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
+    '<details><summary>'+t('update')+' · v0.6.5　⌄</summary><p>2026-12-15 · '+t('nameRefreshUpdate')+'</p><p>2026-12-15 · '+t('xNameHistoryUpdate')+'</p><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
 }
 function dismiss(){
   const hadPreview=!!modal.querySelector('.scenery')
@@ -544,9 +547,10 @@ async function write(kind,automatic=false){
     preference('village-change',state.revision)
     signal('reload')
     dismiss()
-    resetView()
+    const delta=kind==='apply'||kind==='recover'?compare(prior,next):null
+    if(kind==='apply'&&view==='mail'&&period&&delta.unchanged&&delta.nameUpdates)render()
+    else resetView()
     if(kind==='apply'||kind==='recover'){
-      const delta=compare(prior,next)
       popup(t('ok'),info(next)+(prior?'<p>'+t('changes',delta.added,delta.removed,delta.changed)+'</p>':'')+
         (delta.nameUpdates?'<p>'+t('xDisplayCount',format(delta.nameUpdates))+'</p>':''),btn('close',t('mail'),'primary'))
       try{navigator.storage?.persist?.().catch(()=>{})}catch{}
