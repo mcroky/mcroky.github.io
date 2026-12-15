@@ -1,4 +1,5 @@
 const copy=`title|별편지 마을|Starletter Village|星便りの村|星信小镇
+xNameHistoryUpdate|이전 달에도 그달까지 확인한 X 프로필 표시 이름을 보여줘요.|Earlier months show the X display name recorded by then.|過去の月でも、その月までに記録された X の表示名が見られます。|查看过去月份时会显示截至当月已记录的 X 显示名称。
 xDisplayUpdate|X 기록 ZIP에 담긴 프로필 표시 이름을 집과 우체통에 보여줘요.|Shows profile display names from your X archive on houses and in the mailbox.|X のアーカイブにある表示名を家と郵便受けに表示します。|在房屋和邮箱中显示 X 存档中的个人资料显示名称。
 xDisplayCount|X 프로필 표시 이름 {0}개를 반영해요.|Applying {0} X profile display names.|X の表示名を {0} 件反映します。|将更新 {0} 个 X 个人资料显示名称。
 editNickname|별명 편집|Edit nickname|ニックネームを編集|编辑昵称

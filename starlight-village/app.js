@@ -61,8 +61,9 @@ const flower=p=>['rose','mint','iris'][slots.get(p.uid)%3]
 const escapeHtml=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char])
 const alias=p=>nickname(state?.nicknames?.names.get(p.uid))||''
 function xDisplayName(p){
-  const record=profileNames?.get(p.uid)
-  return !hide&&record&&(!period||record.month<=period)?record.name:''
+  const history=profileNames?.get(p.uid)
+  if(hide||!history)return ''
+  return (period?history.findLast(record=>record.month<=period):history.at(-1))?.name??''
 }
 const residentName=p=>hide?t('resident')+' '+(slots.get(p.uid)+1):data===demo&&lang==='ko'?['솔','달비','봄'][p.uid-1]:alias(p)||xDisplayName(p)||(p.name?'@'+p.name:t('resident')+' '+(slots.get(p.uid)+1))
 const name=p=>escapeHtml(residentName(p))
@@ -91,10 +92,12 @@ function prepare(){
     slots=index.slots
     profileNames=new Map()
     if(data.displayNames?.length){
-      const terms=new Map(data.displayNames.map(([uid,id,name])=>[id,{uid,name}]))
+      const terms=new Map([...data.displayNames,...(data.displayNameHistory??[])].map(([uid,id,name])=>[id,{uid,name}]))
       for(const [id,,time] of data.rows){
         const entry=terms.get(id)
-        if(entry)profileNames.set(entry.uid,{name:entry.name,month:month(time)})
+        if(!entry)continue
+        if(!profileNames.has(entry.uid))profileNames.set(entry.uid,[])
+        profileNames.get(entry.uid).push({name:entry.name,month:month(time)})
       }
     }
   }
@@ -430,7 +433,7 @@ function settings(){
   popup(t('settings'),switches+mixer+backups+
     btn('guide',icon('guide',28)+t('guide')+'　›','guideLink')+
     '<div class="studio">'+link(studio+'#feedback',t('feedback'))+link('https://x.com/loki60542','X')+link('https://www.threads.com/@loki60542','Threads')+link('https://litt.ly/roky.studio',t('book'))+'</div>'+
-    '<details><summary>'+t('update')+' · v0.6.3　⌄</summary><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
+    '<details><summary>'+t('update')+' · v0.6.4　⌄</summary><p>2026-12-15 · '+t('xNameHistoryUpdate')+'</p><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
 }
 function dismiss(){
   const hadPreview=!!modal.querySelector('.scenery')

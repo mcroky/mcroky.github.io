@@ -1,4 +1,4 @@
-import {requireValue as check, idOf, handle, displayName, validTime, sortRows} from './core.js'
+import {requireValue as check, idOf, handle, displayName, displayNameFields, validTime, sortRows} from './core.js'
 const MB=1024*1024
 // Twitter date strings are not a required Date.parse format on mobile browsers.
 export function timestamp(raw){
@@ -175,11 +175,7 @@ export async function parseArchive(file,zip,progress=()=>{}){
       await read(posts.get(i),1024*MB,arrayReader('tweets',process,i,declared))
       if(count!=null)check(seen-before===Number(count),'partial')
     }
-    const rows=[...kept.values()].sort(sortRows),names=new Map()
-    for(const [id,uid] of rows){
-      const name=nameByReply.get(id)
-      if(name)names.set(uid,[uid,id,name])
-    }
-    return {owner,username,generated,rows,held,excluded,...(names.size?{displayNames:[...names.values()]}:{})}
+    const rows=[...kept.values()].sort(sortRows)
+    return {owner,username,generated,rows,held,excluded,...displayNameFields(rows,nameByReply)}
   }finally{await reader.close()}
 }
