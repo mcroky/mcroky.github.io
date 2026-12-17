@@ -447,58 +447,6 @@ dialog.photoDialog{width:min(96vw,760px);max-height:96dvh;padding:19px 26px}
 .restoreBar{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:14px 18px;background:#fff0ce;border-radius:14px;color:var(--ink);flex-wrap:wrap}
 dialog .backupInfo{font-size:13px;line-height:1.55;color:#784329}
 .field canvas.missingArt{background:linear-gradient(145deg,#356159,#193849)}
-.districtHead,.districtFoot,.districtZoom{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
-.districtHead,.districtFoot{padding:9px 12px;background:#1a3042}
-.districtHead{flex-wrap:wrap}
-.districtHead b{color:var(--gold);font-size:16px}
-.districtHead p{font-size:12px;color:#d2e2e6}
-.districtZoom{gap:4px}
-.districtZoom button,.districtFoot button{
-  min-width:44px;padding:5px 9px;background:#30495b;border-color:#ad9266;color:#fff0c7;
-}
-.districtZoom button:disabled,.districtFoot button:disabled{opacity:.5}
-.districtZoom button:hover:not(:disabled),.districtFoot button:hover:not(:disabled){background:#43617a}
-.houseMapLevel{min-width:3.6em;text-align:center;color:#dfebed;font-size:12px;font-variant-numeric:tabular-nums}
-.districtFoot{justify-content:flex-end;flex-wrap:wrap}
-.houseMapViewport{
-  position:relative;aspect-ratio:16/10;overflow:hidden;touch-action:pan-y;
-  background:#273e48;user-select:none;cursor:grab;
-}
-.houseMapViewport:focus-visible{outline-offset:-3px}
-.houseMapZoomed{touch-action:none;overscroll-behavior:contain}
-.houseMapZoomed:active{cursor:grabbing}
-.houseMapViewport canvas,.villageTargets{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.overviewHome{
-  position:absolute;transform:translate(-50%,-91%)!important;
-  min-height:0;display:block;padding:0;border:0;border-radius:8px;color:#fff2c6;pointer-events:auto;
-}
-.overviewHome:focus-visible,.overviewHome:hover:not(:disabled),.overviewHome[aria-current]{
-  outline:2px solid #ffdf91;outline-offset:0;z-index:1;background:#152c3533;
-}
-.overviewHome .villageName{
-  position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);
-  max-width:calc(100% + 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  border:1px solid #f2d99c;border-radius:6px;padding:2px 7px;background:#142a3df2;font-size:12px;line-height:1.35;opacity:0;
-}
-.overviewHome:is(:hover,:focus-visible) .villageName,
-.overviewHome[aria-current] .villageName{opacity:1}
-.villageBlock{
-  position:absolute;transform:translate(-50%,-50%)!important;min-height:0;
-  display:block;pointer-events:auto;padding:3px;border:1px solid #e7c18a;
-  background:#243f4bf2;color:#fff1cf;box-shadow:0 2px 8px #13262e7d;
-}
-.villageBlock .villageName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
-.villageBlock:hover:not(:disabled){background:#42636f}
-.villageArtError{display:none}
-[data-house-art=missing] .villageArtError{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
-.district .demolink{padding:0 12px 10px}
-@media(max-width:560px){
-  .districtHead,.districtFoot{padding:6px 8px}
-  .districtZoom button,.districtFoot button{font-size:13px}
-  .district .demolink{padding-inline:8px}
-}
 @media(max-width:560px){
   .landing .paper{gap:9px;padding:17px 19px}
   .landing .heading{margin:0}

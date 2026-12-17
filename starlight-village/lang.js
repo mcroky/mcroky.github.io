@@ -1,11 +1,4 @@
 const copy=`title|별편지 마을|Starletter Village|星便りの村|星信小镇
-houseMap|마을 풍경|Village scene|村の風景|小镇风景
-houseMapCount|전체 {0}가구|{0} homes in the village|村全体で{0}軒|全镇共 {0} 户
-villageDistrict|{0}구역 · {1}가구|District {0} · {1} homes|第{0}区・{1}軒|第 {0} 区 · {1} 户
-houseMapOut|축소|Zoom out|縮小|缩小
-houseMapFit|한눈에|Fit all|全体表示|适应窗口
-houseMapHint|마을 전체를 둘러보세요. 구역을 누르거나 확대해 집과 정원을 보고, 화면을 끌어 이동할 수 있어요.|Explore the whole village. Select a district or zoom in to see its houses and gardens, and drag to move.|村全体を見渡せます。区画を選択するか拡大して家や庭を眺め、ドラッグして移動できます。|浏览整个小镇。选择街区或放大查看房屋与花园，拖动即可移动。
-houseMapUpdate|모든 구역을 하나의 마을에 연결했어요. 전체 풍경에서 확대하거나 구역을 눌러 집과 정원까지 둘러볼 수 있어요.|All districts are connected in one village. Zoom in or select a district to explore its houses and gardens.|全区画がひとつの村につながりました。全景から拡大するか区画を選ぶと、家や庭まで見られます。|所有街区连成一个小镇。可放大或选择街区，查看房屋与花园。
 nameRefresh|X 표시 이름 다시 읽기|Reload X display names|X の表示名を読み直す|重新读取 X 显示名称
 nameRefreshHint|이달에 쓸 X 표시 이름이 일부 저장돼 있지 않아요. 이미 받은 ZIP을 다시 열어 확인할 수 있어요.|Some X display names for this month are missing from your saved data. Open the ZIP you already downloaded to check again.|この月の X の表示名が一部保存されていません。ダウンロード済みの ZIP を開いて確認できます。|本月的部分 X 显示名称尚未保存在记录中。重新打开已下载的 ZIP 即可查看。
 nameRefreshUpdate|달 우체통에서 같은 ZIP을 다시 열어 선택한 달의 X 표시 이름을 확인할 수 있어요.|Reopen the same ZIP from the mailbox to check X display names for the selected month.|月のポストから同じ ZIP を開いて、選んだ月の X の表示名を確認できます。|在月亮邮箱中重新打开同一个 ZIP，即可查看所选月份的 X 显示名称。
