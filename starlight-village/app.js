@@ -107,10 +107,10 @@ function prepare(){
   places=visible.places
   if(!places.includes(zone))zone=places[0]
 }
-function goto(next,id='',fromVillage=false){
+function goto(next,id='',{fromVillage=false,resetVillage=false}={}){
   stopTour()
   const entering=next==='mail'&&(view==='home'||view==='time'||view==='new'||view==='person'&&!street&&people.size>3)
-  const keepVillage=wideScene&&(view==='mail'||view==='person')&&(next==='mail'||next==='person')
+  const keepVillage=!resetVillage&&wideScene&&(view==='mail'||view==='person')&&(next==='mail'||next==='person')
   if(next==='home'){large=false;zoomed=false;zone=0;centre()}
   if(next==='mail'||next==='time')street=false
   if(view==='time'&&next!=='time'||next==='home'||next==='new')period=''
@@ -511,7 +511,7 @@ function recovery(){
 function resetView(){
   large=false;zoomed=false;drag=null;street=false;centre()
   period=query=uid='';zone=offset=0
-  goto(state?.active?'mail':'home')
+  goto(state?.active?'mail':'home','',{resetVillage:true})
 }
 function signal(message){
   try{channel?.postMessage(message)}catch{}
@@ -733,7 +733,7 @@ function action(key,source){
   if(k==='demo'&&!state?.active){
     large=!large;zoomed=false;street=false;centre()
     period=query='';zone=offset=0
-    goto('mail')
+    goto('mail','',{resetVillage:true})
     if(innerWidth<=900)app.querySelector('.atlas').scrollIntoView({block:'start'})
     return
   }
@@ -788,7 +788,7 @@ function action(key,source){
     control?.focus({preventScroll:true})
     return
   }
-  if(k==='home'){period=query='';offset=0;street=false;return goto(state?.active?'mail':'home')}
+  if(k==='home'){period=query='';offset=0;street=false;return goto(state?.active?'mail':'home','',{resetVillage:true})}
   if(k==='time'){query='';offset=0}
   if(k==='person'&&!people.has(param))return
   if(k==='person'&&view==='time'){
@@ -796,7 +796,7 @@ function action(key,source){
     const p=people.get(param)
     return popup(name(p),band(t('clock'),period)+band(t('garden'),t('houses').split(',')[rankOf(p.total)])+band(t('flowers',p.total),t('stages').split(',')[stage(p)])+band(t('first'),date(p.first))+band(t('recent'),date(p.last)))
   }
-  goto(k,param,source?.classList.contains('overviewHome'))
+  goto(k,param,{fromVillage:source?.classList.contains('overviewHome')})
 }
 document.addEventListener('click',e=>{
   const target=e.target.closest('button[data-do]')
