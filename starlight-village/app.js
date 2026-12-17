@@ -175,7 +175,12 @@ function overview(){
     '<span class="houseMapLevel" aria-live="polite">100%</span>'+control('fit',t('houseMapFit'),'houseMapFit','disabled')+'</div></div>'+
     '<div class="houseMapViewport" tabindex="0" role="region" aria-label="'+t('houseMapHint')+'"><div class="houseMapPlot">'+
     '<canvas aria-hidden="true"></canvas>'+pins+'</div></div>'+
-    '<div class="districtFoot">'+paging+btn('street',t('houseMapStreet')+' ›')+'</div>'+villageLinks()+'</section>'
+    '<div class="districtFoot">'+paging+btn('scene','☀ '+t('scene'))+btn('street',t('houseMapStreet')+' ›')+'</div>'+villageLinks()+'</section>'
+}
+function enterStreet(){
+  street=true
+  zone=Math.floor(district().households[0].slot/3)
+  zoomed=false;centre();render()
 }
 function lane(){
   const homes=visibleHomes()
@@ -727,7 +732,13 @@ function action(key){
   }
   if(k==='insights'&&people.size)return report()
   if(k==='world'&&people.size)return openWorld()
-  if(k==='scene')return sceneMenu()
+  if(k==='scene'){
+    if(app.querySelector('.district')){
+      enterStreet()
+      app.querySelector('.tools [data-do=scene]')?.focus({preventScroll:true})
+    }
+    return sceneMenu()
+  }
   if(k==='zoom'){zoomed=!zoomed;centre();render();return}
   if(k==='demo'&&!state?.active){
     large=!large;zoomed=false;street=false;housePage=0;centre()
@@ -770,9 +781,8 @@ function action(key){
     return
   }
   if(k==='street'||k==='overview'){
-    street=k==='street'
-    if(street)zone=Math.floor(district().households[0].slot/3)
-    zoomed=false;centre();render()
+    if(k==='street')enterStreet()
+    else{street=false;zoomed=false;centre();render()}
     app.querySelector(street?'[data-do=overview]':'.houseMapViewport')?.focus({preventScroll:true})
     return
   }

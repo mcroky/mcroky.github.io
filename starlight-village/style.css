@@ -461,7 +461,7 @@ dialog .backupInfo{font-size:13px;line-height:1.55;color:#784329}
 .districtZoom button:disabled,.districtFoot button:disabled{opacity:.5}
 .districtZoom button:hover:not(:disabled),.districtFoot button:hover:not(:disabled){background:#43617a}
 .houseMapLevel{min-width:3.6em;text-align:center;color:#dfebed;font-size:12px;font-variant-numeric:tabular-nums}
-.districtFoot{justify-content:flex-end}
+.districtFoot{justify-content:flex-end;flex-wrap:wrap}
 .districtFoot .paging{margin:0 auto 0 0}
 .districtFoot .paging span{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}
 .houseMapViewport{
