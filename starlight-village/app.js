@@ -4,16 +4,16 @@ import {festivalOf} from './festivals.js'
 import {memories} from './memories.js'
 import {insights} from './insights.js'
 import {world} from './world.js'
-import {householdPage,housePlots,mountHouseMap} from './house-map.js?v=0.6.7'
+import {mountHouseMap} from './house-map.js?v=0.6.8'
 import {character} from './life.js'
-import {drawLane,drawAlbum,seasonOf,growth,milestones,rankOf} from './landscape.js?v=0.6.7'
+import {drawLane,drawAlbum,seasonOf,growth,milestones,rankOf} from './landscape.js?v=0.6.8'
 import {playback} from './playback.js'
 import {yearSample,reel} from './tour.js'
 import {openVillage,transact,checkedExport,saveMask,saveNickname,nickname} from './storage.js?v=0.6.5'
 import {records,roster} from './records.js'
 import {fileReader} from './files.js?v=0.6.5'
 import {arrange,backup,compare,counts,day,month,sample} from './core.js?v=0.6.5'
-import {translator,languages} from './lang.js?v=0.6.7'
+import {translator,languages} from './lang.js?v=0.6.8'
 
 const app=document.querySelector('#app'), modal=document.querySelector('#modal')
 const demo=sample(),reader=fileReader()
@@ -107,26 +107,34 @@ function prepare(){
   places=visible.places
   if(!places.includes(zone))zone=places[0]
 }
-function goto(next,id=''){
+function goto(next,id='',fromVillage=false){
   stopTour()
   const entering=next==='mail'&&(view==='home'||view==='time'||view==='new'||view==='person'&&!street&&people.size>3)
+  const keepVillage=wideScene&&(view==='mail'||view==='person')&&(next==='mail'||next==='person')
   if(next==='home'){large=false;zoomed=false;zone=0;centre()}
+  if(next==='mail'||next==='time')street=false
   if(view==='time'&&next!=='time'||next==='home'||next==='new')period=''
   if(next==='time'&&view!=='time')period=months.at(-1)||''
   if(next!=='mail'&&next!=='person'){query='';offset=0}
   view=next;uid=id
   if(id)zone=Math.floor(slots.get(id)/3)
-  render()
-  const panel=document.querySelector('.paper')
-  panel.focus({preventScroll:true})
+  if(keepVillage){
+    const paper=app.querySelector('.paper')
+    paper.innerHTML=panel()
+    const input=paper.querySelector('#search')
+    if(input)input.value=query
+    wideScene.select(uid,!fromVillage)
+  }else render()
+  const paper=app.querySelector('.paper')
+  paper.focus({preventScroll:true})
   if(innerWidth<=900&&next!=='home'){
     const map=app.querySelector('.atlas')
-    if(entering||next==='time'||next==='person')map.scrollIntoView({block:'start'})
-    else if(panel.getBoundingClientRect().top>innerHeight*.4)panel.scrollIntoView({block:'start'})
+    if(entering||next==='time'||next==='person'&&!keepVillage)map.scrollIntoView({block:'start'})
+    else if(paper.getBoundingClientRect().top>innerHeight*.4)paper.scrollIntoView({block:'start'})
   }
 }
 let releaseScene=()=>{},large=false,zoomed=false,pan=[0,0],drag=null
-let wideScene,street=false,housePage=0,housePeople,households=[]
+let wideScene,street=false,housePeople,households=[]
 let backdrop={light:'day',season:'auto',weather:'auto',festival:'seasonal'}
 const seasonsDemo=yearSample(),tour=playback()
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -148,35 +156,23 @@ function villageLinks(){
   return '<div class="demolink">'+(people.size?btn('world',icon('guide',23)+t('world'),'worldKey')+btn('insights',icon('rose',22)+t('insights'),'reportKey')+btn('memories',icon('time',22)+t('memories'),'memoryKey')+btn('share','<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4.3"/><path d="M18 9h2"/></svg>'+t('share'),'shareKey'):'')+
     (!state?.active?btn('demo',t(large?'smallDemo':'fullDemo')+'　›'):'')+'</div>'
 }
-function district(){
+function villageHouseholds(){
   if(housePeople!==people){
     housePeople=people
     households=Array.from(people.values(),person=>({person,slot:slots.get(person.uid)})).sort((a,b)=>a.slot-b.slot)
   }
-  const result=householdPage(households,housePage)
-  housePage=result.page
-  return result
+  return households
 }
 function expandedVillage(){
-  const page=district()
-  const pins=housePlots(page.households.length).map(({left,top},i)=>{
-    const {person}=page.households[i]
-    return btn('person:'+person.uid,'<i aria-hidden="true">⌂</i><span class="villageName">'+name(person)+'</span>','overviewHome',
-      'style="--house-x:'+left+'%;--house-y:'+top+'%" '+pinTitle(person))
-  }).join('')
   const control=(key,symbol,label,disabled='')=>'<button type="button" data-house-zoom="'+key+'" aria-label="'+t(label)+'" title="'+t(label)+'" '+disabled+'>'+symbol+'</button>'
-  const paging=page.pages===1?'':'<div class="paging">'+
-    btn('housePage:-1','‹','','aria-label="'+t('prev')+'" '+(page.page?'':'disabled'))+
-    '<span>'+(page.page+1)+' / '+page.pages+'</span>'+
-    btn('housePage:1','›','','aria-label="'+t('next')+'" '+(page.page+1<page.pages?'':'disabled'))+'</div>'
-  return '<section class="atlas district" data-house-zoom="0"><div class="districtHead"><div><b>'+t('houseMap')+'</b>'+
-    '<p aria-live="polite">'+t('houseMapCount',format(page.households.length),format(people.size))+(period?' · '+period:'')+sampleTag()+'</p></div>'+
+  return '<section class="atlas district" data-house-zoom="0" data-homes="'+people.size+'"><div class="districtHead"><div><b>'+t('houseMap')+'</b>'+
+    '<p>'+t('houseMapCount',format(people.size))+(period?' · '+period:'')+sampleTag()+'</p></div>'+
     '<div class="districtZoom">'+control('out','−','houseMapOut','disabled')+control('in','+','zoom')+
     '<span class="houseMapLevel" aria-live="polite">100%</span>'+control('fit',t('houseMapFit'),'houseMapFit','disabled')+'</div></div>'+
-    '<div class="houseMapViewport" tabindex="0" role="region" aria-label="'+t('houseMapHint')+'"><div class="houseMapPlot">'+
-    '<canvas aria-hidden="true"></canvas>'+pins+'</div></div>'+
+    '<div class="houseMapViewport" tabindex="0" role="region" aria-label="'+t('houseMapHint')+'">'+
+    '<canvas aria-hidden="true"></canvas><div class="villageTargets"></div></div>'+
     '<div class="villageArtError" role="status">'+t('artMissing')+btn('reloadArt',t('retry'))+'</div>'+
-    '<div class="districtFoot">'+paging+btn('scene',(backdrop.light==='day'?'☀ ':'☾ ')+t('scene'))+'</div>'+villageLinks()+'</section>'
+    '<div class="districtFoot">'+btn('scene',(backdrop.light==='day'?'☀ ':'☾ ')+t('scene'))+'</div>'+villageLinks()+'</section>'
 }
 function lane(){
   const homes=visibleHomes()
@@ -190,11 +186,11 @@ function lane(){
     '<div class="artAlert" hidden role="status">'+t('artMissing')+btn('reloadArt',t('retry'))+'</div>'+
     '<div class="mapfoot"><div><b>'+address+'</b><p>'+(view==='time'?period:t(getSeason())+' · '+t(backdrop.light)+(backdrop.festival==='noFestival'?'':' · '+t(festivalOf(getSeason(),backdrop.festival)))+context)+'</p></div>'+navigation+
     '<div class="tools">'+btn('scene',(backdrop.light==='day'?'☀ ':'☾ ')+t('scene'))+btn('zoom',zoomed?'−':'+','','aria-label="'+t(zoomed?'wide':'zoom')+'" title="'+t(zoomed?'wide':'zoom')+'"')+'</div></div>'+
-    (view==='mail'&&people.size>3?'<div class="districtFoot">'+btn('overview',t('houseMap')+' ›')+'</div>':'')+villageLinks()+'</section>'
+    ((view==='mail'||view==='time'||view==='person')&&people.size>3?'<div class="districtFoot">'+btn('overview',t('houseMap')+' ›')+'</div>':'')+villageLinks()+'</section>'
 }
 function map(){
   if(view==='home')return postcard()
-  if(view==='mail'&&!street&&people.size>3)return expandedVillage()
+  if(['mail','time','person'].includes(view)&&!street&&people.size>3)return expandedVillage()
   return lane()
 }
 function positionField(){
@@ -335,10 +331,9 @@ function render(){
   const input=document.querySelector('#search')
   if(input)input.value=query
   const board=app.querySelector('.district')
-  if(board){
-    const {households:visible}=district()
-    wideScene=mountHouseMap(board,visible,housePlots(visible.length))
-  }
+  if(board)wideScene=mountHouseMap(board,villageHouseholds(),{
+    label:residentName,districtLabel:(number,count)=>t('villageDistrict',format(number),format(count)),selection:uid
+  })
   animate()
 }
 let releaseMap=()=>{},releasePhoto=()=>{},opener=''
@@ -487,7 +482,7 @@ function settings(){
   popup(t('settings'),switches+mixer+backups+
     btn('guide',icon('guide',28)+t('guide')+'　›','guideLink')+
     '<div class="studio">'+link(studio+'#feedback',t('feedback'))+link('https://x.com/loki60542','X')+link('https://www.threads.com/@loki60542','Threads')+link('https://litt.ly/roky.studio',t('book'))+'</div>'+
-    '<details><summary>'+t('update')+' · v0.6.7　⌄</summary><p>2026-12-17 · '+t('houseMapUpdate')+'</p><p>2026-12-15 · '+t('nameRefreshUpdate')+'</p><p>2026-12-15 · '+t('xNameHistoryUpdate')+'</p><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
+    '<details><summary>'+t('update')+' · v0.6.8　⌄</summary><p>2026-12-17 · '+t('houseMapUpdate')+'</p><p>2026-12-15 · '+t('nameRefreshUpdate')+'</p><p>2026-12-15 · '+t('xNameHistoryUpdate')+'</p><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
 }
 function dismiss(){
   const hadPreview=!!modal.querySelector('.scenery')
@@ -514,7 +509,7 @@ function recovery(){
     btn('retry',t('retry'),'primary')+(damaged?btn('restore',t('restore'),'secondary'):'')+btn('close',t('close')))
 }
 function resetView(){
-  large=false;zoomed=false;drag=null;street=false;housePage=0;centre()
+  large=false;zoomed=false;drag=null;street=false;centre()
   period=query=uid='';zone=offset=0
   goto(state?.active?'mail':'home')
 }
@@ -703,7 +698,7 @@ async function download(){
     })
   }catch{if(current())error('storage')}
 }
-function action(key){
+function action(key,source){
   const [k,param]=key.split(':')
   if(writing||opening)return
   if(k==='retry')return connect()
@@ -736,7 +731,7 @@ function action(key){
   if(k==='scene')return sceneMenu()
   if(k==='zoom'){zoomed=!zoomed;centre();render();return}
   if(k==='demo'&&!state?.active){
-    large=!large;zoomed=false;street=false;housePage=0;centre()
+    large=!large;zoomed=false;street=false;centre()
     period=query='';zone=offset=0
     goto('mail')
     if(innerWidth<=900)app.querySelector('.atlas').scrollIntoView({block:'start'})
@@ -767,14 +762,6 @@ function action(key){
     return popup(t(k),'<p>'+t(k+'Warn')+'</p>',btn('close',t('cancel'),'secondary')+btn('commit:'+k,t(k),'danger'))
   }
   if(k==='commit'||k==='apply')return write(k==='commit'?param:k)
-  if(k==='housePage'){
-    housePage+=Number(param)
-    render()
-    const controls=app.querySelector('.districtFoot')
-    const button=controls?.querySelector('[data-do="housePage:'+param+'"]:enabled')||controls?.querySelector('.paging button:enabled')
-    button?.focus({preventScroll:true})
-    return
-  }
   if(k==='overview'){
     street=false;zoomed=false;centre();render()
     app.querySelector('.houseMapViewport')?.focus({preventScroll:true})
@@ -801,7 +788,7 @@ function action(key){
     control?.focus({preventScroll:true})
     return
   }
-  if(k==='home'){period=query='';offset=housePage=0;street=false;return goto(state?.active?'mail':'home')}
+  if(k==='home'){period=query='';offset=0;street=false;return goto(state?.active?'mail':'home')}
   if(k==='time'){query='';offset=0}
   if(k==='person'&&!people.has(param))return
   if(k==='person'&&view==='time'){
@@ -809,11 +796,11 @@ function action(key){
     const p=people.get(param)
     return popup(name(p),band(t('clock'),period)+band(t('garden'),t('houses').split(',')[rankOf(p.total)])+band(t('flowers',p.total),t('stages').split(',')[stage(p)])+band(t('first'),date(p.first))+band(t('recent'),date(p.last)))
   }
-  goto(k,param)
+  goto(k,param,source?.classList.contains('overviewHome'))
 }
 document.addEventListener('click',e=>{
   const target=e.target.closest('button[data-do]')
-  if(target)action(target.dataset.do)
+  if(target)action(target.dataset.do,target)
 })
 modal.addEventListener('submit',e=>{
   if(e.target.id!=='nicknameForm')return
