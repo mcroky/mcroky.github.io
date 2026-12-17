@@ -1,5 +1,5 @@
 import {decorate,celebrate,festivalOf} from './festivals.js'
-import {routine} from './life.js'
+import {character,routine} from './life.js'
 // Original 480 × 282 pixel map. Coordinates are local to the current lane.
 // A cached landscape is shared by the ambient and character passes.
 const W=480,H=282
@@ -114,62 +114,7 @@ function landscape(ctx,scene){
   }
   for(let j=0;j<plots.length;j++){
     const [x,y]=plots[j],home=homes[j]
-    if(!home)continue
-    const {style,level,tree}=home
-    const rand=rng(zone*13+j+87)
-    const height=j===1?85:92
-    const tint=colors[style]
-    if(tree){
-      const end=x+(j===2?-49:54)
-      shadow(ctx,end,y-7,30,6)
-      stamp(ctx,8,end,y-7,tree===2?65:42)
-    }
-    shadow(ctx,x+5,y-1,65,13)
-    const rank=home.rank??rankOf(home.person.total)
-    building(ctx,style,rank,x,y,height)
-    if(estates.naturalWidth){
-      if(rank>=1)stamp(ctx,7,x-31,y+10,17)
-      if(rank>=2)for(const side of [-1,1])ornament(ctx,6,x+side*37,y+5,12)
-      if(rank>=4)ornament(ctx,7,x+(j===2?-54:54),y+15,30)
-      if(rank>=5)ornament(ctx,8,x,y+11,36)
-    }
-    if(rank===0)smoke.push([x+14,y-54])
-    if(rank===3)smoke.push([x+21,y-height*.89])
-    const chimney=[[24,86],[29,85],[28,82],[33,74],[30,84],null][style]
-    if(chimney&&(rank===1||rank===2))smoke.push([x+chimney[0],y-chimney[1]*height*.88/92])
-    for(const [a,b] of [
-      [[-19,25],[26,26],[0,57]], [[-4,51],[27,24]], [[-20,26],[20,25],[-16,48]],
-      [[-18,27],[22,28]], [[-17,27],[18,25]], [[-17,24],[26,23]]
-    ][style])lamps.push([x+a,y-b*height/92])
-    function blossom(u,v,s){
-      ctx.save();ctx.translate(u,v);ctx.scale(s,s)
-      const {rect:r,oval:o}=brush(ctx)
-      ctx.scale(.32,.32)
-      o(1,3,10,3,'#222f385c')
-      o(-4,0,5,3,'#1f5b39');o(4,0,5,3,'#285639')
-      o(-4,-1,4,2,'#69a63a');o(4,-1,3,2,'#94c749')
-      r(-1,-6,2,7,'#4d792b')
-      for(let k=0;k<5;k++){
-        const a=k*Math.PI*2/5
-        o(4*Math.cos(a),-9+4*Math.sin(a),4,4,'#763648')
-      }
-      for(let k=0;k<5;k++){
-        const a=k*Math.PI*2/5
-        o(4*Math.cos(a),-10+4*Math.sin(a),3,3,tint)
-      }
-      o(-1,-11,3,3,'#ffe285');r(-5,-14,4,2,'#fff7e0')
-      ctx.restore()
-    }
-    blossom(x-15,y+2,1.25)
-    for(const sign of [-1,1]){
-      if(level>=1)for(let k=0;k<11;k++)blossom(x+sign*(19+k*2.2),y-1-rand()*4,.7+rand()*.48)
-      if(level>=2)for(let k=0;k<9;k++)blossom(x+sign*(14+rand()*3)+(1-j)*k*k*.46,y+3+k*3.35,.66+rand()*.39)
-      if(level>=3)for(let k=0;k<17;k++)blossom(x+sign*(39+rand()*5),y-3-k*1.8,.82)
-      if(level>=4&&rank<5)for(let k=0;k<23;k++){
-        const angle=k*Math.PI/44
-        blossom(x+sign*Math.cos(angle)*15,y-Math.sin(angle)*30,.9)
-      }
-    }
+    if(home)paintGarden(ctx,{home,x,y,zone,j,height:j===1?85:92},lamps,smoke)
   }
   // A third seat for the middle cottage, between the two riverside benches.
   const pen=brush(ctx)
@@ -205,6 +150,63 @@ function landscape(ctx,scene){
   ctx.fillStyle=edges;ctx.fillRect(0,0,W,H)
   if(night){ctx.save();ctx.globalAlpha=.57;decorate(ctx,festivals,scene,glow);ctx.restore()}
   return smoke
+}
+
+function paintGarden(ctx,{home,x,y,zone,j,height},lamps,smoke){
+  const {style,level,tree}=home
+  const rand=rng(zone*13+j+87)
+  const tint=colors[style]
+  if(tree){
+    const end=x+(j===2?-49:54)
+    shadow(ctx,end,y-7,30,6)
+    stamp(ctx,8,end,y-7,tree===2?65:42)
+  }
+  shadow(ctx,x+5,y-1,65,13)
+  const rank=home.rank??rankOf(home.person.total)
+  building(ctx,style,rank,x,y,height)
+  if(estates.naturalWidth){
+    if(rank>=1)stamp(ctx,7,x-31,y+10,17)
+    if(rank>=2)for(const side of [-1,1])ornament(ctx,6,x+side*37,y+5,12)
+    if(rank>=4)ornament(ctx,7,x+(j===2?-54:54),y+15,30)
+    if(rank>=5)ornament(ctx,8,x,y+11,36)
+  }
+  if(rank===0)smoke.push([x+14,y-54])
+  if(rank===3)smoke.push([x+21,y-height*.89])
+  const chimney=[[24,86],[29,85],[28,82],[33,74],[30,84],null][style]
+  if(chimney&&(rank===1||rank===2))smoke.push([x+chimney[0],y-chimney[1]*height*.88/92])
+  for(const [a,b] of [
+    [[-19,25],[26,26],[0,57]], [[-4,51],[27,24]], [[-20,26],[20,25],[-16,48]],
+    [[-18,27],[22,28]], [[-17,27],[18,25]], [[-17,24],[26,23]]
+  ][style])lamps.push([x+a,y-b*height/92])
+  function blossom(u,v,s){
+    ctx.save();ctx.translate(u,v);ctx.scale(s,s)
+    const {rect:r,oval:o}=brush(ctx)
+    ctx.scale(.32,.32)
+    o(1,3,10,3,'#222f385c')
+    o(-4,0,5,3,'#1f5b39');o(4,0,5,3,'#285639')
+    o(-4,-1,4,2,'#69a63a');o(4,-1,3,2,'#94c749')
+    r(-1,-6,2,7,'#4d792b')
+    for(let k=0;k<5;k++){
+      const a=k*Math.PI*2/5
+      o(4*Math.cos(a),-9+4*Math.sin(a),4,4,'#763648')
+    }
+    for(let k=0;k<5;k++){
+      const a=k*Math.PI*2/5
+      o(4*Math.cos(a),-10+4*Math.sin(a),3,3,tint)
+    }
+    o(-1,-11,3,3,'#ffe285');r(-5,-14,4,2,'#fff7e0')
+    ctx.restore()
+  }
+  blossom(x-15,y+2,1.25)
+  for(const sign of [-1,1]){
+    if(level>=1)for(let k=0;k<11;k++)blossom(x+sign*(19+k*2.2),y-1-rand()*4,.7+rand()*.48)
+    if(level>=2)for(let k=0;k<9;k++)blossom(x+sign*(14+rand()*3)+(1-j)*k*k*.46,y+3+k*3.35,.66+rand()*.39)
+    if(level>=3)for(let k=0;k<17;k++)blossom(x+sign*(39+rand()*5),y-3-k*1.8,.82)
+    if(level>=4&&rank<5)for(let k=0;k<23;k++){
+      const angle=k*Math.PI/44
+      blossom(x+sign*Math.cos(angle)*15,y-Math.sin(angle)*30,.9)
+    }
+  }
 }
 // Draw at half-unit resolution. The boot and sleeve pairs swing in opposition.
 // Facing and foot contact follow the direction and phase of the walking route.
@@ -509,6 +511,108 @@ export function drawLane(canvas,scene){
   return ()=>cancelAnimationFrame(id)
 }
 export const artReady=()=>Promise.all([atlas,estates].map(img=>loadArt(img).decode()))
+
+export const villageSize={width:1920,height:1120}
+
+export async function drawExpandedVillage(canvas,households,plots,scene,isCurrent){
+  const winter=scene.season==='winter'
+  const ground=winter?frost:meadow
+  const assets=await Promise.allSettled([ground,atlas,estates,cast,festivals].map(img=>loadArt(img).decode()))
+  if(!isCurrent()||assets.slice(0,2).some(asset=>asset.status!=='fulfilled'))return false
+  const {width,height}=villageSize
+  const ctx=canvas.getContext('2d')
+  if(!ctx)return false
+  canvas.width=width*2;canvas.height=height*2
+  ctx.scale(2,2)
+  ctx.save()
+  if(scene.season==='fall')ctx.filter='sepia(.15) hue-rotate(-35deg) saturate(1.18)'
+  ctx.drawImage(ground,0,0,width,height)
+  ctx.restore()
+
+  const rows=[]
+  for(const plot of plots)(rows[plot.row]??=[]).push(plot)
+  const streets=new Path2D(),paths=new Path2D()
+  const meeting=width/2
+  const start=plots[0].y+48,end=height*.87
+  streets.moveTo(meeting-10,start)
+  streets.bezierCurveTo(meeting+46,start+210,meeting-41,end-161,meeting,end)
+  for(const row of rows){
+    const first=row[0],last=row.at(-1)
+    const left=Math.min(meeting,first.x-73),right=Math.max(meeting,last.x+73),y=first.y
+    streets.moveTo(left,y+45)
+    streets.bezierCurveTo((2*left+right)/3,y+70,(left+2*right)/3,y+32,right,y+50)
+    for(const {x,y:door} of row){
+      paths.moveTo(x,door+4)
+      paths.lineTo(x,door+52)
+    }
+  }
+  const paving=document.createElement('canvas')
+  paving.width=118;paving.height=92
+  const soilContext=paving.getContext('2d')
+  soilContext.drawImage(ground,ground.naturalWidth*.447,ground.naturalHeight*.61,
+    ground.naturalWidth*.105,ground.naturalHeight*.105,0,0,paving.width,paving.height)
+  const stones=ctx.createPattern(paving,'repeat')
+  ctx.lineCap='round'
+  for(const [stroke,line,path] of [
+    [winter?'#8798d062':'#66804062',31,streets],
+    [stones,24,streets],
+    [winter?'#918bb862':'#65813b62',13,paths],
+    [stones,9,paths]
+  ]){
+    ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke(path)
+  }
+
+  const lamps=[],smoke=[]
+  const pen=brush(ctx)
+  for(const [i,{person,slot}] of households.entries()){
+    const {x,y}=plots[i]
+    const home={person,...character(slot),...growth(person)}
+    const random=rng(slot*11+914)
+    const soil=winter?'#747fa3':'#80633e'
+    const trim=winter?'#cad2ec':'#baaf87'
+    pen.oval(x,y+8,67,35,winter?'#7d8fbc48':'#5e803e48')
+    for(const side of [-1,1]){
+      const bed=x+side*39
+      pen.oval(bed,y+17,24,13,winter?'#6b6c9e62':'#5364398c')
+      pen.oval(bed,y+15,22,10,soil)
+      for(let k=0;k<15;k++){
+        const a=k*Math.PI*2/15
+        const bx=bed+Math.cos(a)*23,by=y+15+Math.sin(a)*11
+        pen.oval(bx,by,3+random()*2,2.2,trim)
+        pen.oval(bx-1,by-1,2.7,1,winter?'#f8eafa':'#e6d3a8')
+      }
+      for(let k=0;k<12;k++){
+        const a=random()*Math.PI*2,d=.2+.67*random()
+        const bx=bed+Math.cos(a)*20*d,by=y+15+Math.sin(a)*9*d
+        pen.oval(bx,by,3.4,1.8,winter?'#547a6f':'#566d39')
+        pen.oval(bx+1,by-1,1.8,1,winter?'#a6bdad':'#9aa956')
+      }
+    }
+    paintGarden(ctx,{home,x,y,zone:Math.floor(slot/3),j:slot%3,height:116},lamps,smoke)
+    if(cast.naturalWidth){
+      costume(ctx,home.dye,x+24,y+34,()=>sprite(ctx,home.style,x+24,y+34,33))
+    }
+    if(i%5===0)stamp(ctx,8,x-62,y+23,44)
+  }
+  if(scene.night){
+    ctx.fillStyle='#1016437d';ctx.fillRect(0,0,width,height)
+    for(const [x,y] of lamps)light(ctx,x,y)
+  }
+  ctx.save()
+  ctx.translate(width/2-W/2,height*.83-H*.7)
+  decorate(ctx,festivals,scene,glow)
+  ctx.restore()
+  if(scene.weather==='snow'||scene.weather==='rain'){
+    const random=rng(204)
+    ctx.fillStyle=scene.weather==='snow'?'#fff6f0c4':'#a7ccf47d'
+    for(let i=0;i<180;i++){
+      const x=random()*width,y=random()*height
+      if(scene.weather==='snow')pen.oval(x,y,1.6,1.6,ctx.fillStyle)
+      else pen.line(x,y,x-3,y+9,ctx.fillStyle)
+    }
+  }
+  return true
+}
 
 // Thumbnail composition reuses the same sprite crops and milestones as the lane.
 export function drawAlbum(root,style){

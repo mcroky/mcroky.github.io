@@ -4,16 +4,16 @@ import {festivalOf} from './festivals.js'
 import {memories} from './memories.js'
 import {insights} from './insights.js'
 import {world} from './world.js'
-import {householdPage,housePlots,mountHouseMap} from './house-map.js?v=0.6.6'
+import {householdPage,housePlots,mountHouseMap} from './house-map.js?v=0.6.7'
 import {character} from './life.js'
-import {drawLane,drawAlbum,seasonOf,growth,milestones,rankOf} from './landscape.js'
+import {drawLane,drawAlbum,seasonOf,growth,milestones,rankOf} from './landscape.js?v=0.6.7'
 import {playback} from './playback.js'
 import {yearSample,reel} from './tour.js'
 import {openVillage,transact,checkedExport,saveMask,saveNickname,nickname} from './storage.js?v=0.6.5'
 import {records,roster} from './records.js'
 import {fileReader} from './files.js?v=0.6.5'
 import {arrange,backup,compare,counts,day,month,sample} from './core.js?v=0.6.5'
-import {translator,languages} from './lang.js?v=0.6.6'
+import {translator,languages} from './lang.js?v=0.6.7'
 
 const app=document.querySelector('#app'), modal=document.querySelector('#modal')
 const demo=sample(),reader=fileReader()
@@ -126,7 +126,7 @@ function goto(next,id=''){
   }
 }
 let releaseScene=()=>{},large=false,zoomed=false,pan=[0,0],drag=null
-let releaseHouseMap=()=>{},street=false,housePage=0,housePeople,households=[]
+let wideScene,street=false,housePage=0,housePeople,households=[]
 let backdrop={light:'day',season:'auto',weather:'auto',festival:'seasonal'}
 const seasonsDemo=yearSample(),tour=playback()
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -157,11 +157,11 @@ function district(){
   housePage=result.page
   return result
 }
-function overview(){
+function expandedVillage(){
   const page=district()
   const pins=housePlots(page.households.length).map(({left,top},i)=>{
     const {person}=page.households[i]
-    return btn('person:'+person.uid,'<i aria-hidden="true">⌂</i>'+plaque(person),'overviewHome',
+    return btn('person:'+person.uid,'<i aria-hidden="true">⌂</i><span class="villageName">'+name(person)+'</span>','overviewHome',
       'style="--house-x:'+left+'%;--house-y:'+top+'%" '+pinTitle(person))
   }).join('')
   const control=(key,symbol,label,disabled='')=>'<button type="button" data-house-zoom="'+key+'" aria-label="'+t(label)+'" title="'+t(label)+'" '+disabled+'>'+symbol+'</button>'
@@ -175,12 +175,8 @@ function overview(){
     '<span class="houseMapLevel" aria-live="polite">100%</span>'+control('fit',t('houseMapFit'),'houseMapFit','disabled')+'</div></div>'+
     '<div class="houseMapViewport" tabindex="0" role="region" aria-label="'+t('houseMapHint')+'"><div class="houseMapPlot">'+
     '<canvas aria-hidden="true"></canvas>'+pins+'</div></div>'+
-    '<div class="districtFoot">'+paging+btn('scene','☀ '+t('scene'))+btn('street',t('houseMapStreet')+' ›')+'</div>'+villageLinks()+'</section>'
-}
-function enterStreet(){
-  street=true
-  zone=Math.floor(district().households[0].slot/3)
-  zoomed=false;centre();render()
+    '<div class="villageArtError" role="status">'+t('artMissing')+btn('reloadArt',t('retry'))+'</div>'+
+    '<div class="districtFoot">'+paging+btn('scene',(backdrop.light==='day'?'☀ ':'☾ ')+t('scene'))+'</div>'+villageLinks()+'</section>'
 }
 function lane(){
   const homes=visibleHomes()
@@ -198,7 +194,7 @@ function lane(){
 }
 function map(){
   if(view==='home')return postcard()
-  if(view==='mail'&&!street&&people.size>3)return overview()
+  if(view==='mail'&&!street&&people.size>3)return expandedVillage()
   return lane()
 }
 function positionField(){
@@ -216,16 +212,21 @@ function landscapeOptions(){
 function animate(){
   releaseScene()
   const canvas=document.querySelector('.field canvas')
-  if(!canvas||document.hidden)return
+  if((!canvas&&!wideScene)||document.hidden)return
   const options=landscapeOptions()
   sound.mood({night:options.night,weather:options.weather})
+  const preview=modal.open?modal.querySelector('.scenery'):null
+  if(wideScene){
+    wideScene.draw({...options,still:still()})
+    if(preview)releaseScene=drawLane(preview,{zone,homes:visibleHomes(),...options,focus:-1,still:still()})
+    return
+  }
   const homes=visibleHomes()
   const focus=homes.findIndex(h=>h?.id===uid)
   const at=period||months.at(-1)
   const fireflies=homes.filter(h=>h?.person.months.has(at)).length===3
   if(zoomed&&focus>=0)pan=[.5-focus*.5,focus===1 ? .48 : .15]
   positionField()
-  const preview=modal.open?modal.querySelector('.scenery'):null
   const notice=canvas.closest('.atlas').querySelector('.artAlert')
   notice.hidden=true
   canvas.classList.remove('missingArt')
@@ -318,8 +319,8 @@ function panel(){
     (!state?.active?btn('new',t('start')+'　›','secondary'):'')
 }
 function render(){
-  releaseHouseMap()
-  releaseHouseMap=()=>{}
+  wideScene?.release()
+  wideScene=null
   prepare()
   document.documentElement.lang=lang
   document.documentElement.classList.toggle('quiet',quiet)
@@ -336,7 +337,7 @@ function render(){
   const board=app.querySelector('.district')
   if(board){
     const {households:visible}=district()
-    releaseHouseMap=mountHouseMap(board,visible,housePlots(visible.length))
+    wideScene=mountHouseMap(board,visible,housePlots(visible.length))
   }
   animate()
 }
@@ -486,7 +487,7 @@ function settings(){
   popup(t('settings'),switches+mixer+backups+
     btn('guide',icon('guide',28)+t('guide')+'　›','guideLink')+
     '<div class="studio">'+link(studio+'#feedback',t('feedback'))+link('https://x.com/loki60542','X')+link('https://www.threads.com/@loki60542','Threads')+link('https://litt.ly/roky.studio',t('book'))+'</div>'+
-    '<details><summary>'+t('update')+' · v0.6.6　⌄</summary><p>2026-12-17 · '+t('houseMapUpdate')+'</p><p>2026-12-15 · '+t('nameRefreshUpdate')+'</p><p>2026-12-15 · '+t('xNameHistoryUpdate')+'</p><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
+    '<details><summary>'+t('update')+' · v0.6.7　⌄</summary><p>2026-12-17 · '+t('houseMapUpdate')+'</p><p>2026-12-15 · '+t('nameRefreshUpdate')+'</p><p>2026-12-15 · '+t('xNameHistoryUpdate')+'</p><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
 }
 function dismiss(){
   const hadPreview=!!modal.querySelector('.scenery')
@@ -732,13 +733,7 @@ function action(key){
   }
   if(k==='insights'&&people.size)return report()
   if(k==='world'&&people.size)return openWorld()
-  if(k==='scene'){
-    if(app.querySelector('.district')){
-      enterStreet()
-      app.querySelector('.tools [data-do=scene]')?.focus({preventScroll:true})
-    }
-    return sceneMenu()
-  }
+  if(k==='scene')return sceneMenu()
   if(k==='zoom'){zoomed=!zoomed;centre();render();return}
   if(k==='demo'&&!state?.active){
     large=!large;zoomed=false;street=false;housePage=0;centre()
@@ -780,10 +775,9 @@ function action(key){
     button?.focus({preventScroll:true})
     return
   }
-  if(k==='street'||k==='overview'){
-    if(k==='street')enterStreet()
-    else{street=false;zoomed=false;centre();render()}
-    app.querySelector(street?'[data-do=overview]':'.houseMapViewport')?.focus({preventScroll:true})
+  if(k==='overview'){
+    street=false;zoomed=false;centre();render()
+    app.querySelector('.houseMapViewport')?.focus({preventScroll:true})
     return
   }
   if(k==='zone'){
@@ -846,7 +840,11 @@ document.addEventListener('change',e=>{
   if(el.id==='listen'){sound.enable(el.checked);return}
   if(el.dataset.scene){
     backdrop[el.dataset.scene]=el.value
-    render()
+    if(wideScene){
+      const sceneButton=app.querySelector('.districtFoot [data-do=scene]')
+      if(sceneButton)sceneButton.textContent=(backdrop.light==='day'?'☀ ':'☾ ')+t('scene')
+      animate()
+    }else render()
     return
   }
   if(el.id==='zip'||el.id==='backup'){

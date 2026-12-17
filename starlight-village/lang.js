@@ -1,11 +1,10 @@
 const copy=`title|별편지 마을|Starletter Village|星便りの村|星信小镇
-houseMap|마을 지도|Village map|村の地図|小镇地图
+houseMap|마을 풍경|Village scene|村の風景|小镇风景
 houseMapCount|{0}가구 표시 · 전체 {1}가구|{0} of {1} homes|{1}軒中 {0}軒を表示|显示 {0} / {1} 户
 houseMapOut|축소|Zoom out|縮小|缩小
 houseMapFit|한눈에|Fit all|全体表示|适应窗口
-houseMapStreet|골목 보기|Explore street|小道を見る|查看街巷
-houseMapHint|마을 지도. 확대 후 지도를 끌어 이동하고 집을 눌러 정원을 열어요.|Village map. Zoom in, drag to move, and select a house to open its garden.|村の地図。拡大後はドラッグで移動し、家を選ぶと庭が開きます。|小镇地图。放大后拖动移动，选择房屋即可打开花园。
-houseMapUpdate|마을 지도에서 한 페이지에 최대 50가구를 보고 확대해 둘러볼 수 있어요.|Browse up to 50 homes per page on the village map and zoom in to explore.|村の地図で1ページ最大50軒を表示し、拡大して見られます。|小镇地图每页最多显示 50 户，支持放大查看。
+houseMapHint|마을 풍경. 확대해서 집과 정원을 보고 화면을 끌어 이동할 수 있어요.|Village scene. Zoom in on houses and gardens, and drag to move.|村の風景。拡大して家や庭を眺め、ドラッグして移動できます。|小镇风景。放大查看房屋与花园，拖动即可移动。
+houseMapUpdate|마을 풍경에 한 구역당 집과 정원 50가구를 배치했어요. 같은 화면에서 800%까지 확대할 수 있어요.|See up to 50 houses and gardens per district and zoom to 800% in the same village scene.|村の風景に区画ごとに最大50軒の家と庭を配置しました。同じ画面で800%まで拡大できます。|小镇风景每区最多展示50户房屋和花园，同一画面可放大至800%。
 nameRefresh|X 표시 이름 다시 읽기|Reload X display names|X の表示名を読み直す|重新读取 X 显示名称
 nameRefreshHint|이달에 쓸 X 표시 이름이 일부 저장돼 있지 않아요. 이미 받은 ZIP을 다시 열어 확인할 수 있어요.|Some X display names for this month are missing from your saved data. Open the ZIP you already downloaded to check again.|この月の X の表示名が一部保存されていません。ダウンロード済みの ZIP を開いて確認できます。|本月的部分 X 显示名称尚未保存在记录中。重新打开已下载的 ZIP 即可查看。
 nameRefreshUpdate|달 우체통에서 같은 ZIP을 다시 열어 선택한 달의 X 표시 이름을 확인할 수 있어요.|Reopen the same ZIP from the mailbox to check X display names for the selected month.|月のポストから同じ ZIP を開いて、選んだ月の X の表示名を確認できます。|在月亮邮箱中重新打开同一个 ZIP，即可查看所选月份的 X 显示名称。

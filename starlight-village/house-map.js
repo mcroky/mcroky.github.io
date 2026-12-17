@@ -1,9 +1,8 @@
-import {building,rankOf,artReady} from './landscape.js'
-import {character} from './life.js'
+import {drawExpandedVillage,villageSize} from './landscape.js?v=0.6.7'
 
-const width=1000,height=650
+const {width,height}=villageSize
 const perPage=50
-const zoomLevels=[1,1.5,2,3,4]
+const zoomLevels=[1,1.5,2,3,4,6,8]
 
 export function householdPage(households,requested){
   const pages=Math.max(1,Math.ceil(households.length/perPage))
@@ -15,54 +14,15 @@ export function householdPage(households,requested){
 export function housePlots(count){
   const columns=Math.max(1,Math.min(10,Math.ceil(Math.sqrt(count*2))))
   const rows=Math.ceil(count/columns)
-  const across=Math.min(140,746/Math.max(1,columns-1))
-  const down=Math.min(114,402/Math.max(1,rows-1))
+  const across=Math.min(174,1460/Math.max(1,columns-1))
+  const down=Math.min(160,640/Math.max(1,rows-1))
   return Array.from({length:count},(_,index)=>{
     const row=Math.floor(index/columns)
     const occupied=Math.min(columns,count-row*columns)
-    const x=width/2+(index%columns-(occupied-1)/2)*across
-    const y=height/2+30+(row-(rows-1)/2)*down
+    const x=width/2+(index%columns-(occupied-1)/2)*across+(row%2?13:-13)
+    const y=height/2+27+(row-(rows-1)/2)*down+((index%columns)%3-1)*6
     return {x,y,left:x/width*100,top:y/height*100,row}
   })
-}
-
-function paint(canvas,households,plots){
-  const ctx=canvas.getContext('2d')
-  if(!ctx)return false
-  canvas.width=width*2
-  canvas.height=height*2
-  ctx.scale(2,2)
-  ctx.lineCap='round'
-  ctx.lineJoin='round'
-  const streets=new Map()
-  for(const plot of plots){
-    const street=streets.get(plot.row)
-    if(street)street.end=plot.x
-    else streets.set(plot.row,{start:plot.x,end:plot.x,y:plot.y+9})
-  }
-  const lanes=[...streets.values()]
-  const avenue=width/2
-  for(const [line,color] of [[16,'#9c7530aa'],[12,'#f2cb7e'],[7,'#ffe4a1']]){
-    ctx.lineWidth=line
-    ctx.strokeStyle=color
-    ctx.beginPath()
-    ctx.moveTo(avenue,lanes[0].y)
-    ctx.lineTo(avenue,height-68)
-    for(const lane of lanes){
-      ctx.moveTo(Math.min(avenue,lane.start-16),lane.y)
-      ctx.lineTo(Math.max(avenue,lane.end+16),lane.y)
-    }
-    ctx.stroke()
-  }
-  for(const [index,{person,slot}] of households.entries()){
-    const {x,y}=plots[index]
-    ctx.fillStyle='#28452955'
-    ctx.beginPath()
-    ctx.ellipse(x,y-1,28,6,0,0,Math.PI*2)
-    ctx.fill()
-    building(ctx,character(slot).style,rankOf(person.total),x,y,68)
-  }
-  return true
 }
 
 export function mountHouseMap(root,households,plots){
@@ -75,7 +35,7 @@ export function mountHouseMap(root,households,plots){
   const levelLabel=root.querySelector('.houseMapLevel')
   const lease=new AbortController()
   const watch={signal:lease.signal}
-  let level=0,drag,dragged=false
+  let level=0,drag,dragged=false,drawId=0,paintedScene
 
   function zoom(next,x=viewport.clientWidth/2,y=viewport.clientHeight/2){
     next=Math.min(zoomLevels.length-1,Math.max(0,next))
@@ -132,8 +92,23 @@ export function mountHouseMap(root,households,plots){
     event.preventDefault()
     event.stopImmediatePropagation()
   },{...watch,capture:true})
-  artReady().then(()=>{
-    if(!lease.signal.aborted&&paint(canvas,households,plots))root.dataset.houseArt='ready'
-  }).catch(()=>{})
-  return ()=>lease.abort()
+  function draw(scene){
+    const key=[scene.season,scene.night,scene.weather,scene.festival,scene.still].join('|')
+    if(key===paintedScene)return
+    paintedScene=key
+    root.dataset.villageSeason=scene.season
+    const id=++drawId
+    const isCurrent=()=>!lease.signal.aborted&&id===drawId
+    const finish=ready=>{
+      if(!isCurrent())return
+      root.dataset.houseArt=ready?'ready':'missing'
+      if(!ready)paintedScene=undefined
+    }
+    drawExpandedVillage(canvas,households,plots,scene,isCurrent).then(finish,()=>finish(false))
+  }
+  function release(){
+    lease.abort()
+    canvas.width=0;canvas.height=0
+  }
+  return {draw,release}
 }

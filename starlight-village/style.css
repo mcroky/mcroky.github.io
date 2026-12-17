@@ -465,7 +465,7 @@ dialog .backupInfo{font-size:13px;line-height:1.55;color:#784329}
 .districtFoot .paging{margin:0 auto 0 0}
 .districtFoot .paging span{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}
 .houseMapViewport{
-  position:relative;aspect-ratio:1000/650;overflow:hidden;
+  position:relative;aspect-ratio:1920/1120;overflow:hidden;
   background:#54713c;scrollbar-color:#c4aa75 #203849;
 }
 .houseMapViewport:focus-visible{outline-offset:-3px}
@@ -473,26 +473,29 @@ dialog .backupInfo{font-size:13px;line-height:1.55;color:#784329}
 .houseMapZoomed:active{cursor:grabbing}
 .houseMapPlot{
   position:relative;width:var(--house-map-scale,100%);height:var(--house-map-scale,100%);
-  background:url('./world.png') center / 100% 100% no-repeat;
+  background:url('./meadow.png') center / 100% 100% no-repeat;
   user-select:none;
 }
+[data-village-season=winter] .houseMapPlot{background-image:url('./frost.png')}
 .houseMapPlot canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .overviewHome{
   position:absolute;left:var(--house-x);top:var(--house-y);transform:translate(-50%,-90%)!important;
-  width:8%;height:13%;min-height:0;display:block;padding:0;border:0;border-radius:8px;color:#fff2c6;
+  width:7%;height:13%;min-height:0;display:block;padding:0;border:0;border-radius:8px;color:#fff2c6;
 }
 .overviewHome:focus-visible,.overviewHome:hover:not(:disabled){
   outline:2px solid #ffdf91;outline-offset:0;z-index:1;background:#152c3533;
 }
 .overviewHome i{font-style:normal;font-size:clamp(13px,2.6vw,30px);text-shadow:1px 1px #174632,-1px -1px #174632}
 [data-house-art=ready] .overviewHome i{visibility:hidden}
-.overviewHome .pinName{
+.overviewHome .villageName{
   position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);
   max-width:calc(100% + 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  border-radius:5px;padding:2px 5px;background:#142a3de9;font-size:11px;line-height:1.35;opacity:0;
+  border:1px solid #f2d99c;border-radius:6px;padding:2px 7px;background:#142a3df2;font-size:12px;line-height:1.35;opacity:0;
 }
-.overviewHome:is(:hover,:focus-visible) .pinName,
-.district:is([data-house-zoom="2"],[data-house-zoom="3"],[data-house-zoom="4"]) .pinName{opacity:1}
+.overviewHome:is(:hover,:focus-visible) .villageName,
+.district:not(:is([data-house-zoom="0"],[data-house-zoom="1"])) .villageName{opacity:1}
+.villageArtError{display:none}
+[data-house-art=missing] .villageArtError{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
 .district .demolink{padding:0 12px 10px}
 @media(max-width:560px){
   .districtHead,.districtFoot{padding:6px 8px}
