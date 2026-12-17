@@ -447,6 +447,58 @@ dialog.photoDialog{width:min(96vw,760px);max-height:96dvh;padding:19px 26px}
 .restoreBar{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:14px 18px;background:#fff0ce;border-radius:14px;color:var(--ink);flex-wrap:wrap}
 dialog .backupInfo{font-size:13px;line-height:1.55;color:#784329}
 .field canvas.missingArt{background:linear-gradient(145deg,#356159,#193849)}
+.districtHead,.districtFoot,.districtZoom{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.districtHead,.districtFoot{padding:9px 12px;background:#1a3042}
+.districtHead{flex-wrap:wrap}
+.districtHead b{color:var(--gold);font-size:16px}
+.districtHead p{font-size:12px;color:#d2e2e6}
+.districtZoom{gap:4px}
+.districtZoom button,.districtFoot button{
+  min-width:44px;padding:5px 9px;background:#30495b;border-color:#ad9266;color:#fff0c7;
+}
+.districtZoom button:disabled,.districtFoot button:disabled{opacity:.5}
+.districtZoom button:hover:not(:disabled),.districtFoot button:hover:not(:disabled){background:#43617a}
+.houseMapLevel{min-width:3.6em;text-align:center;color:#dfebed;font-size:12px;font-variant-numeric:tabular-nums}
+.districtFoot{justify-content:flex-end}
+.districtFoot .paging{margin:0 auto 0 0}
+.districtFoot .paging span{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}
+.houseMapViewport{
+  position:relative;aspect-ratio:1000/650;overflow:hidden;
+  background:#54713c;scrollbar-color:#c4aa75 #203849;
+}
+.houseMapViewport:focus-visible{outline-offset:-3px}
+.houseMapZoomed{overflow:auto;overscroll-behavior:contain;cursor:grab}
+.houseMapZoomed:active{cursor:grabbing}
+.houseMapPlot{
+  position:relative;width:var(--house-map-scale,100%);height:var(--house-map-scale,100%);
+  background:url('./world.png') center / 100% 100% no-repeat;
+  user-select:none;
+}
+.houseMapPlot canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.overviewHome{
+  position:absolute;left:var(--house-x);top:var(--house-y);transform:translate(-50%,-90%)!important;
+  width:8%;height:13%;min-height:0;display:block;padding:0;border:0;border-radius:8px;color:#fff2c6;
+}
+.overviewHome:focus-visible,.overviewHome:hover:not(:disabled){
+  outline:2px solid #ffdf91;outline-offset:0;z-index:1;background:#152c3533;
+}
+.overviewHome i{font-style:normal;font-size:clamp(13px,2.6vw,30px);text-shadow:1px 1px #174632,-1px -1px #174632}
+[data-house-art=ready] .overviewHome i{visibility:hidden}
+.overviewHome .pinName{
+  position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);
+  max-width:calc(100% + 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border-radius:5px;padding:2px 5px;background:#142a3de9;font-size:11px;line-height:1.35;opacity:0;
+}
+.overviewHome:is(:hover,:focus-visible) .pinName,
+.district:is([data-house-zoom="2"],[data-house-zoom="3"],[data-house-zoom="4"]) .pinName{opacity:1}
+.district .demolink{padding:0 12px 10px}
+@media(max-width:560px){
+  .districtHead,.districtFoot{padding:6px 8px}
+  .districtZoom button,.districtFoot button{font-size:13px}
+  .district .demolink{padding-inline:8px}
+}
 @media(max-width:560px){
   .landing .paper{gap:9px;padding:17px 19px}
   .landing .heading{margin:0}

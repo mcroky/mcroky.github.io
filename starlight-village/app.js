@@ -4,6 +4,7 @@ import {festivalOf} from './festivals.js'
 import {memories} from './memories.js'
 import {insights} from './insights.js'
 import {world} from './world.js'
+import {householdPage,housePlots,mountHouseMap} from './house-map.js?v=0.6.6'
 import {character} from './life.js'
 import {drawLane,drawAlbum,seasonOf,growth,milestones,rankOf} from './landscape.js'
 import {playback} from './playback.js'
@@ -12,7 +13,7 @@ import {openVillage,transact,checkedExport,saveMask,saveNickname,nickname} from 
 import {records,roster} from './records.js'
 import {fileReader} from './files.js?v=0.6.5'
 import {arrange,backup,compare,counts,day,month,sample} from './core.js?v=0.6.5'
-import {translator,languages} from './lang.js?v=0.6.5'
+import {translator,languages} from './lang.js?v=0.6.6'
 
 const app=document.querySelector('#app'), modal=document.querySelector('#modal')
 const demo=sample(),reader=fileReader()
@@ -108,7 +109,7 @@ function prepare(){
 }
 function goto(next,id=''){
   stopTour()
-  const entering=next==='mail'&&(view==='home'||view==='time'||view==='new')
+  const entering=next==='mail'&&(view==='home'||view==='time'||view==='new'||view==='person'&&!street&&people.size>3)
   if(next==='home'){large=false;zoomed=false;zone=0;centre()}
   if(view==='time'&&next!=='time'||next==='home'||next==='new')period=''
   if(next==='time'&&view!=='time')period=months.at(-1)||''
@@ -125,6 +126,7 @@ function goto(next,id=''){
   }
 }
 let releaseScene=()=>{},large=false,zoomed=false,pan=[0,0],drag=null
+let releaseHouseMap=()=>{},street=false,housePage=0,housePeople,households=[]
 let backdrop={light:'day',season:'auto',weather:'auto',festival:'seasonal'}
 const seasonsDemo=yearSample(),tour=playback()
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -142,6 +144,39 @@ function visibleHomes(){
     return p?{id,...character(zone*3+j),...growth(p),person:p}:null
   })
 }
+function villageLinks(){
+  return '<div class="demolink">'+(people.size?btn('world',icon('guide',23)+t('world'),'worldKey')+btn('insights',icon('rose',22)+t('insights'),'reportKey')+btn('memories',icon('time',22)+t('memories'),'memoryKey')+btn('share','<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4.3"/><path d="M18 9h2"/></svg>'+t('share'),'shareKey'):'')+
+    (!state?.active?btn('demo',t(large?'smallDemo':'fullDemo')+'　›'):'')+'</div>'
+}
+function district(){
+  if(housePeople!==people){
+    housePeople=people
+    households=Array.from(people.values(),person=>({person,slot:slots.get(person.uid)})).sort((a,b)=>a.slot-b.slot)
+  }
+  const result=householdPage(households,housePage)
+  housePage=result.page
+  return result
+}
+function overview(){
+  const page=district()
+  const pins=housePlots(page.households.length).map(({left,top},i)=>{
+    const {person}=page.households[i]
+    return btn('person:'+person.uid,'<i aria-hidden="true">⌂</i>'+plaque(person),'overviewHome',
+      'style="--house-x:'+left+'%;--house-y:'+top+'%" '+pinTitle(person))
+  }).join('')
+  const control=(key,symbol,label,disabled='')=>'<button type="button" data-house-zoom="'+key+'" aria-label="'+t(label)+'" title="'+t(label)+'" '+disabled+'>'+symbol+'</button>'
+  const paging=page.pages===1?'':'<div class="paging">'+
+    btn('housePage:-1','‹','','aria-label="'+t('prev')+'" '+(page.page?'':'disabled'))+
+    '<span>'+(page.page+1)+' / '+page.pages+'</span>'+
+    btn('housePage:1','›','','aria-label="'+t('next')+'" '+(page.page+1<page.pages?'':'disabled'))+'</div>'
+  return '<section class="atlas district" data-house-zoom="0"><div class="districtHead"><div><b>'+t('houseMap')+'</b>'+
+    '<p aria-live="polite">'+t('houseMapCount',format(page.households.length),format(people.size))+(period?' · '+period:'')+sampleTag()+'</p></div>'+
+    '<div class="districtZoom">'+control('out','−','houseMapOut','disabled')+control('in','+','zoom')+
+    '<span class="houseMapLevel" aria-live="polite">100%</span>'+control('fit',t('houseMapFit'),'houseMapFit','disabled')+'</div></div>'+
+    '<div class="houseMapViewport" tabindex="0" role="region" aria-label="'+t('houseMapHint')+'"><div class="houseMapPlot">'+
+    '<canvas aria-hidden="true"></canvas>'+pins+'</div></div>'+
+    '<div class="districtFoot">'+paging+btn('street',t('houseMapStreet')+' ›')+'</div>'+villageLinks()+'</section>'
+}
 function lane(){
   const homes=visibleHomes()
   const pins=homes.map((house,j)=>house?btn('person:'+house.id,
@@ -154,10 +189,13 @@ function lane(){
     '<div class="artAlert" hidden role="status">'+t('artMissing')+btn('reloadArt',t('retry'))+'</div>'+
     '<div class="mapfoot"><div><b>'+address+'</b><p>'+(view==='time'?period:t(getSeason())+' · '+t(backdrop.light)+(backdrop.festival==='noFestival'?'':' · '+t(festivalOf(getSeason(),backdrop.festival)))+context)+'</p></div>'+navigation+
     '<div class="tools">'+btn('scene',(backdrop.light==='day'?'☀ ':'☾ ')+t('scene'))+btn('zoom',zoomed?'−':'+','','aria-label="'+t(zoomed?'wide':'zoom')+'" title="'+t(zoomed?'wide':'zoom')+'"')+'</div></div>'+
-    '<div class="demolink">'+(people.size?btn('world',icon('guide',23)+t('world'),'worldKey')+btn('insights',icon('rose',22)+t('insights'),'reportKey')+btn('memories',icon('time',22)+t('memories'),'memoryKey')+btn('share','<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4.3"/><path d="M18 9h2"/></svg>'+t('share'),'shareKey'):'')+
-    (!state?.active?btn('demo',t(large?'smallDemo':'fullDemo')+'　›'):'')+'</div></section>'
+    (view==='mail'&&people.size>3?'<div class="districtFoot">'+btn('overview',t('houseMap')+' ›')+'</div>':'')+villageLinks()+'</section>'
 }
-function map(){return view==='home'?postcard():lane()}
+function map(){
+  if(view==='home')return postcard()
+  if(view==='mail'&&!street&&people.size>3)return overview()
+  return lane()
+}
 function positionField(){
   const field=document.querySelector('.field')
   if(!field)return
@@ -275,6 +313,8 @@ function panel(){
     (!state?.active?btn('new',t('start')+'　›','secondary'):'')
 }
 function render(){
+  releaseHouseMap()
+  releaseHouseMap=()=>{}
   prepare()
   document.documentElement.lang=lang
   document.documentElement.classList.toggle('quiet',quiet)
@@ -288,6 +328,11 @@ function render(){
     '<footer><span>'+(!db?'◇ '+t('storage'):state?.active?t('saved')+' · '+date(data.saved)+'　/　'+t('date')+' '+date(data.generated):'◇ '+t('local'))+'</span>'+(view==='home'?link(guideURL(),t('get')):btn('guide',t('guide')+'　↗'))+'</footer>'
   const input=document.querySelector('#search')
   if(input)input.value=query
+  const board=app.querySelector('.district')
+  if(board){
+    const {households:visible}=district()
+    releaseHouseMap=mountHouseMap(board,visible,housePlots(visible.length))
+  }
   animate()
 }
 let releaseMap=()=>{},releasePhoto=()=>{},opener=''
@@ -363,7 +408,7 @@ function openWorld(){
   releaseMap=world(modal.querySelector('.worldBody'),{members,places,current:zone,name:residentName,locate,t,visit:k=>{
     if(!places.includes(k))return
     dismiss()
-    zone=k;uid='';zoomed=false;centre()
+    zone=k;uid='';zoomed=false;street=true;centre()
     if(view==='person')view='mail'
     render()
     app.querySelector('.atlas').scrollIntoView({block:'nearest'})
@@ -436,7 +481,7 @@ function settings(){
   popup(t('settings'),switches+mixer+backups+
     btn('guide',icon('guide',28)+t('guide')+'　›','guideLink')+
     '<div class="studio">'+link(studio+'#feedback',t('feedback'))+link('https://x.com/loki60542','X')+link('https://www.threads.com/@loki60542','Threads')+link('https://litt.ly/roky.studio',t('book'))+'</div>'+
-    '<details><summary>'+t('update')+' · v0.6.5　⌄</summary><p>2026-12-15 · '+t('nameRefreshUpdate')+'</p><p>2026-12-15 · '+t('xNameHistoryUpdate')+'</p><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
+    '<details><summary>'+t('update')+' · v0.6.6　⌄</summary><p>2026-12-17 · '+t('houseMapUpdate')+'</p><p>2026-12-15 · '+t('nameRefreshUpdate')+'</p><p>2026-12-15 · '+t('xNameHistoryUpdate')+'</p><p>2026-12-15 · '+t('xDisplayUpdate')+'</p><p>2026-12-15 · '+t('nicknameUpdate')+'</p><p>2026-12-13 · '+t('stableUpdate')+'</p><p>2026-12-13 · '+['memories','festival','sound','share'].map(k=>t(k)).join(' · ')+'</p><p>2026-12-13 · '+[t('world'),t('evolution'),t('insights')].join(' · ')+'</p><p>2026-12-13 · '+t('artUpdate')+'</p><p>2026-12-13 · '+t('scene')+' · '+t('play')+'</p><p>2026-12-12 · '+['start','mail','time','backup'].map(k=>t(k)).join(' · ')+'</p></details>')
 }
 function dismiss(){
   const hadPreview=!!modal.querySelector('.scenery')
@@ -463,7 +508,7 @@ function recovery(){
     btn('retry',t('retry'),'primary')+(damaged?btn('restore',t('restore'),'secondary'):'')+btn('close',t('close')))
 }
 function resetView(){
-  large=false;zoomed=false;drag=null;centre()
+  large=false;zoomed=false;drag=null;street=false;housePage=0;centre()
   period=query=uid='';zone=offset=0
   goto(state?.active?'mail':'home')
 }
@@ -685,7 +730,7 @@ function action(key){
   if(k==='scene')return sceneMenu()
   if(k==='zoom'){zoomed=!zoomed;centre();render();return}
   if(k==='demo'&&!state?.active){
-    large=!large;zoomed=false;centre()
+    large=!large;zoomed=false;street=false;housePage=0;centre()
     period=query='';zone=offset=0
     goto('mail')
     if(innerWidth<=900)app.querySelector('.atlas').scrollIntoView({block:'start'})
@@ -716,10 +761,25 @@ function action(key){
     return popup(t(k),'<p>'+t(k+'Warn')+'</p>',btn('close',t('cancel'),'secondary')+btn('commit:'+k,t(k),'danger'))
   }
   if(k==='commit'||k==='apply')return write(k==='commit'?param:k)
+  if(k==='housePage'){
+    housePage+=Number(param)
+    render()
+    const controls=app.querySelector('.districtFoot')
+    const button=controls?.querySelector('[data-do="housePage:'+param+'"]:enabled')||controls?.querySelector('.paging button:enabled')
+    button?.focus({preventScroll:true})
+    return
+  }
+  if(k==='street'||k==='overview'){
+    street=k==='street'
+    if(street)zone=Math.floor(district().households[0].slot/3)
+    zoomed=false;centre();render()
+    app.querySelector(street?'[data-do=overview]':'.houseMapViewport')?.focus({preventScroll:true})
+    return
+  }
   if(k==='zone'){
     centre()
     zone=places[(places.indexOf(zone)+Number(param)+places.length)%places.length]
-    if(view==='person')view='mail'
+    if(view==='person'){view='mail';street=true}
     uid='';render();return
   }
   if(k==='next'||k==='prev'){
@@ -737,7 +797,7 @@ function action(key){
     control?.focus({preventScroll:true})
     return
   }
-  if(k==='home'){period=query='';offset=0;return goto(state?.active?'mail':'home')}
+  if(k==='home'){period=query='';offset=housePage=0;street=false;return goto(state?.active?'mail':'home')}
   if(k==='time'){query='';offset=0}
   if(k==='person'&&!people.has(param))return
   if(k==='person'&&view==='time'){
